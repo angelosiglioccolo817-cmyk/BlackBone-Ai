@@ -1,0 +1,8 @@
+{
+  "repo": "MoonInTheRiver/DiffSinger",
+  "file": "model_ckpt_steps_160000.ckpt",
+  "path": "C:\\Users\\Angelo\\AppData\\Local\\Programs\\Blackbone Vocals\\python\\diffsinger_engine\\DiffSinger-orig\\checkpoints\\0228_opencpop_ds100_rel\\model_ckpt_steps_160000.ckpt",
+  "note": "OpenCPop DiffSinger (codice originale)",
+  "package": "opencpop",
+  "exp": "0228_opencpop_ds100_rel"
+}

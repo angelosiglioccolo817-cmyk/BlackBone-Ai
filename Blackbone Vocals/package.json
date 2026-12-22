@@ -1,0 +1,89 @@
+{
+  "name": "blackbone-vocals",
+  "version": "1.0.0",
+  "description": "Blackbone Vocals - Vocaloid-style vocal synthesizer desktop app",
+  "main": "src/main.js",
+  "author": "Blackbone",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.blackbone.music",
+    "productName": "Blackbone Vocals",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "!python/diffsinger_engine/**",
+      "!python/checkpoints/**",
+      "!python/rvc_engine/weights/**",
+      "!**/__pycache__/**",
+      "!**/*.pth",
+      "!**/*.ckpt",
+      "!**/*.pt",
+      "!**/*.bin",
+      "!**/*.index"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.music"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Audio"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "extraResources": [
+      {
+        "from": "python",
+        "to": "python",
+        "filter": [
+          "**/*",
+          "!**/diffsinger_engine/**",
+          "!**/checkpoints/**",
+          "!**/weights/**",
+          "!**/__pycache__/**",
+          "!**/*.pth",
+          "!**/*.ckpt",
+          "!**/*.pt",
+          "!**/*.bin",
+          "!**/*.index"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-store": "^8.2.0"
+  },
+  "devDependencies": {
+    "electron": "^28.3.0",
+    "electron-builder": "^25.1.8"
+  },
+  "productName": "Blackbone Vocals",
+  "allowScripts": {
+    "electron@28.3.0": true
+  }
+}
