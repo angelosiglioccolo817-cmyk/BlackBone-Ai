@@ -1,35 +1,29 @@
 # ==========================================
-# Python & Ambienti Virtuali
+# Python, Ambienti Virtuali & Cache
 # ==========================================
-__pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
 
-# Ambienti virtuali (incluso il tuo .build-venv)
-.venv/
-venv/
-env/
-ENV/
-.build-venv/
+**/.venv/
+**/venv/
+**/.venv-studio/
+**/.build-venv/
+**/env/
+**/ENV/
 
 # ==========================================
-# Build & Distribuzione (PyInstaller / Standalone)
+# Build, Distribuzione & Node.js
 # ==========================================
-build/
-dist/
-release/
+**/build/
+**/dist/
+**/release/
+**/node_modules/
 *.egg-info/
 .eggs/
 *.manifest
-# Nota: il file "BlackBone Video AI.spec" va solitamente mantenuto su Git
-# per permettere ad altri di ricostruire l'eseguibile.
-
-# ==========================================
-# Node.js
-# ==========================================
-node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -37,7 +31,17 @@ pnpm-debug.log*
 .npm/
 
 # ==========================================
-# Dati utente, Input/Output e Cache AI
+# Cache locali, Backup & Tool temporanei
+# ==========================================
+**/cache/
+**/.kilo/
+**/_backup_novita/
+**/*.video_backup
+*.bak
+*.tmp
+
+# ==========================================
+# Dati utente, Output, Input & Audio/Video
 # ==========================================
 **/inputs/**
 !**/inputs/.gitkeep
@@ -45,48 +49,60 @@ pnpm-debug.log*
 **/outputs/**
 !**/outputs/.gitkeep
 
+**/storage/**
+!**/storage/.gitkeep
+
+**/recordings/**
+!**/recordings/.gitkeep
+
+**/songs/**
+!**/songs/.gitkeep
+
+# Media pesanti generati o usati per test
 **/*.mp4
 **/*.mov
 **/*.avi
 **/*.mkv
+**/*.wav
+**/*.mp3
+**/*.flac
 
-# Eventuali modelli scaricati in locale o file pesanti
+# ==========================================
+# Modelli AI & Soundfonts (mai in Git!)
+# ==========================================
+**/models/**
+!**/models/.gitkeep
+**/soundfonts/**
+
 *.bin
 *.safetensors
 *.pt
 *.pth
 *.onnx
 *.ckpt
+*.index
+*.sf2
 
 # ==========================================
-# Configurazioni locali e Segreti
-# ==========================================
-.env
-.env.*
-# Decommenta la riga sotto se config.json contiene API key o percorsi locali personali:
-# config.json
-
-# ==========================================
-# Log, Test & Cache varie
+# Log, Segreti & Configurazioni locali
 # ==========================================
 *.log
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
+install.log
+server.log
+.env
+.env.*
+# Decommenta se dentro ci sono chiavi API o percorsi personali:
+# **/config.json
+# **/gpu_config.json
+# **/compute.json
 
 # ==========================================
 # File di sistema e IDE
 # ==========================================
-# Windows
 Thumbs.db
 ehthumbs.db
 Desktop.ini
-
-# macOS
 .DS_Store
-
-# Editor
 .vscode/
 .idea/
 *.swp
