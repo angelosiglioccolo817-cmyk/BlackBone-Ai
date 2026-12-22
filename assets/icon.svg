@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7c3aed"/>
+      <stop offset="55%" style="stop-color:#a855f7"/>
+      <stop offset="100%" style="stop-color:#ec4899"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="#0a0811"/>
+  <rect x="14" y="14" width="228" height="228" rx="48" fill="url(#g)"/>
+  <circle cx="128" cy="128" r="92" fill="#110d1c" opacity=".82"/>
+  <path d="M37 180 C58 180 58 147 78 147 S98 202 118 202 S138 80 158 80 S178 174 198 174 S218 130 237 130"
+        fill="none" stroke="#f5d0fe" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+  <text x="128" y="142" font-family="Segoe UI,sans-serif" font-weight="800" font-size="79"
+        fill="white" text-anchor="middle" letter-spacing="-8">BV</text>
+  <path d="M57 216 H199" stroke="white" stroke-width="3" stroke-linecap="round" opacity=".62"/>
+</svg>

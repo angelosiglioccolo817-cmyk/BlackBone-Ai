@@ -1,0 +1,21 @@
+BLACKBONE - FIX MOTORE NEURALE
+================================
+
+1) Scompatta questo zip SOPRA la cartella del progetto (sostituisci i file).
+2) Doppio clic su start.bat.
+   La prima volta scarica il codice DiffSinger originale e i modelli mancanti
+   (riusa quelli gia' scaricati; al massimo ~1,4 GB). Poi parte l'app.
+3) Nell'app: scegli una voce (es. "Miku (stile)") e premi "Render neurale".
+
+Se il render non va:
+- doppio clic su diagnosi_neurale.bat: fa una sintesi di prova e scrive l'errore reale
+  (stadio + riga). Copia tutto il testo e mandamelo.
+- fix_neural.bat reinstalla le librerie, ricontrolla i modelli e rifà la prova.
+- Nell'app l'errore vero ora compare in una finestra con il tasto "Copia errore".
+
+NOTE
+- Il modello OpenCPop e' cinese: i testi inglesi/italiani vengono avvicinati ai suoi fonemi
+  (la/mi/ku, vocali e sillabe semplici vengono meglio). Per sillabe cinesi scrivi il pinyin (ni, hao, xiao).
+  Un "-" nel testo prolunga la sillaba precedente.
+- Le voci "(stile)" sono preset di timbro ispirati ai personaggi: NON sono le voicebank originali
+  Vocaloid (proprietarie, cifrate, usabili solo nel motore Yamaha).

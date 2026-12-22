@@ -1,0 +1,4 @@
+VOCE NEURALE PIU' NATURALE
+Scompatta SOPRA la cartella del progetto (sostituisci i file) e lancia start.bat.
+Accanto a "Render neurale": Espressione (naturale/spenta/WORLD), Qualita' (standard/alta/massima), Ottava ideale.
+Reimporta la canzone dopo l'aggiornamento.
