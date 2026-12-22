@@ -43,6 +43,9 @@ pnpm-debug.log*
 # ==========================================
 # Dati utente, Output, Input & Audio/Video
 # ==========================================
+**/data/**
+!**/data/.gitkeep
+
 **/inputs/**
 !**/inputs/.gitkeep
 
