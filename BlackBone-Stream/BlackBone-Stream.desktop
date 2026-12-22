@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=BlackBone Stream
+Comment=A protected hub for the websites you choose
+Exec=/home/workdir/artifacts/blackbone-stream/launch.sh
+Icon=/home/workdir/artifacts/blackbone-stream/build/icon-512.png
+Path=/home/workdir/artifacts/blackbone-stream
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true

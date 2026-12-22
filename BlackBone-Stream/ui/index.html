@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>BlackBone Agents</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#09090c;--panel:#0e0e12;--panel2:#14141a;--line:#24242c;--tx:#ececf1;--mu:#8b8b98;--ok:#6fe3b4;--err:#ff7a8a;
+--btn:linear-gradient(180deg,#f6f6fa,#c4c4d2);--r:20px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+
+aside{display:flex;flex-direction:column;padding:16px;gap:10px}
+.brand{display:flex;gap:12px;align-items:center;padding:2px 4px 8px}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#8ff0d2,#b9a5ff);color:#101018;font-weight:800;display:grid;place-items:center;font-size:13px}
+.brand b{letter-spacing:.28em;font-size:13px}.brand small{display:block;color:var(--mu);letter-spacing:.2em;font-size:9px;margin-top:3px}
+nav button{width:100%;text-align:left;background:none;border:1px solid transparent;color:var(--mu);padding:11px 14px;border-radius:14px;font:inherit;cursor:pointer;display:flex;gap:12px}
+nav button:hover{color:var(--tx)}nav button.on{background:var(--panel2);border-color:var(--line);color:var(--tx)}
+.white{background:var(--btn);color:#14141c;border:0;border-radius:16px;padding:11px 20px;font:600 14px inherit;cursor:pointer}
+.white:hover{filter:brightness(1.06)}.white:disabled{opacity:.5}
+.ghost{background:transparent;color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:8px 16px;font:inherit;cursor:pointer}
+.ghost:hover{border-color:#3a3a46}.ghost.danger:hover{border-color:var(--err);color:var(--err)}
+.cap{color:var(--mu);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.recent{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.recent a{color:var(--mu);padding:6px 6px;border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.recent a:hover{color:var(--tx);background:var(--panel2)}
+.stat{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2)}
+.stat div{margin-top:4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:radial-gradient(#ffffff14 1px,transparent 1px) 0 0/30px 30px,var(--bg)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:8px}.dot.ok{background:var(--ok)}
+#view{flex:1;min-height:0;display:flex;flex-direction:column;padding:18px 20px;gap:14px;overflow:hidden}
+.scroll{flex:1;min-height:0;overflow:auto;padding-right:4px}
+.bar{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:20px;padding:10px 12px 10px 20px;background:var(--panel2)}
+.bar input,.bar select{flex:1;background:none;border:0;color:var(--tx);font:inherit;outline:0;min-width:0}
+.bar select{flex:0 0 auto;max-width:190px}
+select,input,textarea{color-scheme:dark}
+select option{background:#14141a}
+.in{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--tx);padding:9px 12px;font:inherit;outline:0;width:100%}
+.in:focus,.bar:focus-within{border-color:#4a4a5a}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:none;color:var(--tx);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px}.chip:hover{border-color:#4a4a5a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--panel2);display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.card:hover{border-color:#3a3a46}.card.sel{border-color:#9d8cff;background:#17171f}
+.card h4{font-size:14px;display:flex;gap:10px;align-items:center}.card p{color:var(--mu);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{color:var(--mu);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;align-self:flex-start;margin-top:auto}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}
+.hero{position:relative;flex:1;min-height:260px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#14142200,#09090c 70%)}
+.hero .floor{position:absolute;left:-20%;right:-20%;bottom:-30%;height:75%;background:linear-gradient(#5b5b7a55 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#5b5b7a55 1px,transparent 1px) 0 0/48px 48px;transform:perspective(420px) rotateX(62deg);-webkit-mask:linear-gradient(transparent,#000 55%,transparent);mask:linear-gradient(transparent,#000 55%,transparent)}
+.orb{position:relative;width:104px;height:104px;border-radius:50%;margin:0 auto 22px;background:radial-gradient(circle at 35% 30%,#dbe4ff,#6f7fc6 45%,#1c2244 80%);box-shadow:0 0 60px #6f7fc666,0 0 0 12px #ffffff0d,0 0 0 13px #ffffff1c;animation:glow 4s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 90px #8fa0ee88,0 0 0 12px #ffffff0d,0 0 0 13px #ffffff26}}
+@media(prefers-reduced-motion:reduce){.orb{animation:none}}
+.hero h2{position:relative;font-size:20px}.hero p{position:relative;color:var(--mu);margin-top:4px}
+.fields{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:start}
+.fields textarea,.fields input{resize:vertical}
+textarea.in{font:13px/1.5 Consolas,"Cascadia Code",monospace;min-height:38px}
+.x{background:none;border:0;color:var(--mu);cursor:pointer;font-size:16px;padding:8px}.x:hover{color:var(--err)}
+.set{display:grid;grid-template-columns:200px 1fr;gap:12px 18px;max-width:760px;align-items:center}
+.set label{color:var(--mu)}
+.pill{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;font-size:12.5px;margin:3px 4px 3px 0}
+.pill.unk{color:var(--mu)}.pill button{background:none;border:0;color:var(--mu);cursor:pointer}.pill button:hover{color:var(--err)}
+.empty{color:var(--mu);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:16px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1c1c24;border:1px solid var(--line);border-radius:14px;padding:11px 18px;opacity:0;pointer-events:none;transition:.2s;max-width:70vw;z-index:9}
+#toast.show{opacity:1}#toast.err{border-color:var(--err)}
+#modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:8}#modal.show{display:grid}
+#modal>div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;width:380px;display:flex;flex-direction:column;gap:14px}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#2a2a34;border-radius:9px}
+:focus-visible{outline:2px solid #9d8cff;outline-offset:2px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+header .brand{padding:0}.brand b{display:block}
+.ev{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:13px;overflow:hidden}.ev summary{cursor:pointer;padding:9px 12px;color:var(--mu);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.ev summary .evt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ev summary .evs{font-size:11px;white-space:nowrap}
+.ev .evb{padding:8px 12px;border-top:1px solid var(--line);white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Consolas,monospace;font-size:12px;max-height:240px;overflow:auto;color:var(--tx)}
+.ev .evb.in{color:#7fb4ff}.ev.tx{padding:8px 12px;color:var(--mu);border-style:dashed}
+.ev .evf{padding:7px 12px;font-size:12px;color:var(--mu);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}.ev .evf .grow{flex:1}
+.ev.wait{border-color:#e0b34a}.ev.bad .evf,.ev.bad summary .evs{color:var(--err)}
+.via{font-size:11px;color:var(--mu);margin-top:6px}.tabs{display:flex;gap:6px}.tabs button{background:none;border:1px solid transparent;color:var(--mu);padding:9px 18px;border-radius:13px;font:inherit;cursor:pointer}
+.tabs button{white-space:nowrap}.tabs button:hover{color:var(--tx)}.tabs button.on{background:var(--panel2);border-color:var(--line);color:var(--tx)}
+.hr{display:flex;gap:12px;align-items:center;justify-content:flex-end}.hr .st{color:var(--mu);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.gear{width:38px;height:38px;padding:0;font-size:17px}.gear.on{background:var(--panel2)}.white.sm{padding:8px 16px;border-radius:13px}
+.ostage{position:relative;flex:0 0 clamp(110px,15vh,190px);border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#0b0b0f}
+.ostage canvas{position:absolute;inset:0;width:100%;height:100%}
+.ostate{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-weight:600;font-size:15px;text-shadow:0 1px 8px #000}
+.msgs{display:flex;flex-direction:column;gap:10px}
+.m{max-width:780px;padding:10px 14px;border-radius:16px;white-space:pre-wrap;border:1px solid var(--line)}
+.m.u{align-self:flex-end;background:#1b1b23}.m.a{align-self:flex-start;background:var(--panel2)}
+.sp{background:none;border:0;cursor:pointer;opacity:.55;margin-left:8px}.sp:hover{opacity:1}
+.note2{padding:10px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--mu)}
+.hero-t{position:absolute;left:0;right:0;top:64%;text-align:center;text-shadow:0 1px 10px #000;pointer-events:none}.hero-t h2{font-size:20px}.hero-t p{color:var(--mu);margin-top:4px}
+.m .who{color:var(--mu);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}.m.sum{border-color:#5b5b8a;background:#161624}.m.err{border-color:var(--err)}.m .pend{color:var(--mu)}
+.frow{flex-wrap:wrap;gap:8px}
+.fp{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;font-size:12.5px;background:var(--panel2)}
+.fp.w{border-color:#c9a24a}.fp select{background:none;border:0;color:var(--mu);font:inherit;font-size:12px;outline:0;cursor:pointer}.fp.w select{color:#e6c46a}
+.fp button{background:none;border:0;color:var(--mu);cursor:pointer}.fp button:hover{color:var(--err)}
+details.act{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;color:var(--mu);font:11.5px/1.5 Consolas,"Cascadia Code",monospace;white-space:normal}
+details.act summary{cursor:pointer;letter-spacing:.06em}details.act b{color:#e6c46a;font-weight:600}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}
+.kc{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--panel2);display:flex;flex-direction:column;gap:10px}
+.kc h3{font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kc ol{padding-left:20px;color:#c9c9d4;display:flex;flex-direction:column;gap:5px}.kc ol li::marker{color:var(--mu)}
+.kc .nt{color:var(--mu);font-size:12.5px}.kc code{background:#0b0b0f;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:12px Consolas,monospace}
+.kc .ok{color:var(--ok);font-size:12px}.kc .row{flex-wrap:wrap}.kc button{white-space:nowrap}.kc .acts{margin-top:auto;display:flex;flex-direction:column;gap:10px}.kc .row .in{flex:1;min-width:0}
+.klist{display:flex;flex-direction:column;gap:6px}.krow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 10px;background:#0b0b0f}.krow .kn{color:var(--mu);font-size:11px}.ks{font-size:12px;color:var(--mu)}.ks.cool{color:#e6c46a}.krow .x{padding:4px 8px}
+.badge{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mu);font-weight:400}
+</style></head>
+<body><div id="app">
+<header>
+ <div class="brand"><b>BLACKBONE</b><small>AGENT MANAGER</small></div>
+ <nav id="nav" class="tabs"></nav>
+ <div class="hr"><span class="st"><span class="dot" id="dot"></span><span id="status">No model</span></span><button class="white sm" onclick="newAgent()">+ New agent</button><button class="ghost gear" id="gear" onclick="go('settings')" title="Settings">⚙</button></div>
+</header>
+<main><div id="view"></div></main></div>
+<div id="toast"></div><div id="modal"><div id="mbox"></div></div>
+<script>
+const S={cfg:{},targets:{},providers:{},agents:[],sel:new Set(),page:'library',ed:null,q:'',cat:'',target:'',project:''};
+const $=s=>document.querySelector(s);
+const catName=c=>c.replace(/-/g,' ').replace(/^./,x=>x.toUpperCase());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;function toast(m,e){const t=$('#toast');t.textContent=m;t.className='show'+(e?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',e?5000:2600)}
+async function api(m,...a){const r=await pywebview.api[m](...a);if(!r.ok){toast(r.error||'Something went wrong',true);throw new Error(r.error)}return r.data!==undefined?r.data:r}
+function ask(title,{input,placeholder,ok='OK',cancel=true}={}){return new Promise(res=>{
+ $('#mbox').innerHTML=`<b>${esc(title)}</b>${input?`<input class="in" id="mi" placeholder="${esc(placeholder||'')}">`:''}<div class="row" style="justify-content:flex-end">${cancel?'<button class="ghost" id="mc">Cancel</button>':''}<button class="white" id="mo">${ok}</button></div>`;
+ $('#modal').classList.add('show');const done=v=>{$('#modal').classList.remove('show');res(v)};
+ $('#mo').onclick=()=>done(input?$('#mi').value.trim()||null:true);if(cancel)$('#mc').onclick=()=>done(null);
+ if(input){const i=$('#mi');i.focus();i.onkeydown=e=>{if(e.key==='Enter')$('#mo').click()}}})}
+const PAGES=[['library','Library'],['chat','Chat'],['builder','Builder'],['projects','Projects'],['packs','Packs'],['apikeys','API Keys'],['history','History']];
+function go(p){stopSpeak();S.page=p;S.ed=null;render()}
+function renderNav(){$('#nav').innerHTML=PAGES.map(([k,l])=>`<button class="${S.page===k&&!S.ed?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+ $('#gear').className='ghost gear'+(S.page==='settings'&&!S.ed?' on':'');
+ const c=S.cfg,ready=c.provider==='ollama'||c.api_key;$('#dot').className='dot'+(ready?' ok':'');$('#status').textContent=ready?'Model ready':'No model'}
+function render(){renderNav();const v=$('#view');({library:rLibrary,chat:rChat,builder:rBuilder,projects:rProjects,packs:rPacks,apikeys:rKeys,history:rHistory,settings:rSettings}[S.page])(v);if(S.ed)rEditor(v)}
+async function refresh(){S.agents=await api('list_agents');render()}
+const projOpts=()=>(S.cfg.projects||[]).map(p=>`<option value="${esc(p)}" ${S.project===p?'selected':''}>${esc(p.split(/[\\/]/).pop()||p)}</option>`).join('');
+const tgtOpts=()=>Object.entries(S.targets).map(([k,t])=>`<option value="${k}" ${S.target===k?'selected':''}>${esc(t.label)} · ${esc(t.dir)}</option>`).join('');
+
+/* ---------- Library ---------- */
+function rLibrary(v){
+ const cats=[...new Set(S.agents.map(a=>a.category))].sort();
+ v.innerHTML=`<div class="cap">Agent library — ${S.agents.length} agents</div>
+ <div class="row"><input class="in grow" id="q" placeholder="Search agents…" value="${esc(S.q)}"><select class="in" id="cat" style="width:200px"><option value="">All categories</option>${cats.map(c=>`<option value="${esc(c)}" ${S.cat===c?'selected':''}>${esc(catName(c))}</option>`).join('')}</select><button class="ghost" id="updBtn" onclick="updateLib()">Update library</button></div>
+ ${(S.cfg.recent||[]).length?`<div class="chips"><span class="cap" style="align-self:center">Recent</span>${S.cfg.recent.map(r=>`<button class="chip" onclick="openAgent('${esc(r.rel)}')">${esc(r.name)}</button>`).join('')}</div>`:''}
+ <div class="scroll"><div class="grid" id="grid"></div></div>
+ <div class="bar"><span style="color:var(--mu);white-space:nowrap" id="selc"></span>
+  <select id="tg" title="Target">${tgtOpts()}</select><select id="pj" title="Project"><option value="">Select project…</option>${projOpts()}</select>
+  <button class="ghost" onclick="savePack()">Save as pack</button><button class="white" onclick="doSync()">Sync</button></div>`;
+ $('#q').oninput=e=>{S.q=e.target.value;grid()};$('#cat').onchange=e=>{S.cat=e.target.value;grid()};
+ $('#tg').onchange=e=>S.target=e.target.value;$('#pj').onchange=e=>S.project=e.target.value;grid()}
+function grid(){const q=S.q.toLowerCase();const L=S.agents.filter(a=>(!S.cat||a.category===S.cat)&&(a.name+a.description+a.file).toLowerCase().includes(q));
+ $('#grid').innerHTML=L.length?L.map(a=>`<div class="card ${S.sel.has(a.rel)?'sel':''}" onclick="openAgent('${esc(a.rel)}')"><h4><input type="checkbox" ${S.sel.has(a.rel)?'checked':''} onclick="event.stopPropagation();tog('${esc(a.rel)}')">${esc(a.name)}</h4><p>${esc(a.description)}</p><span class="tag">${esc(catName(a.category))}</span></div>`).join(''):`<div class="empty" style="grid-column:1/-1">${S.agents.length?'No agent matches your search.':'Your library is empty. Click “Update library” to download Agency Agents, or create your own with “+ New agent”.'}</div>`;
+ $('#selc').textContent=S.sel.size?S.sel.size+' selected':'Select agents to sync'}
+function tog(r){S.sel.has(r)?S.sel.delete(r):S.sel.add(r);grid()}
+async function doSync(){if(!S.sel.size)return toast('Select at least one agent.',true);if(!S.project)return toast('Choose a project first.',true);
+ const n=await api('sync',[...S.sel],S.project,S.target);toast(`Synced ${n} agent(s) to ${S.targets[S.target].dir}`)}
+async function savePack(){if(!S.sel.size)return toast('Select agents first.',true);const n=await ask('Name this pack',{input:true,placeholder:'e.g. Desktop Python/CUDA',ok:'Save pack'});if(!n)return;
+ await api('save_pack',n,[...S.sel]);S.cfg.packs[n]=[...S.sel];toast('Pack saved');renderNav()}
+async function updateLib(){const b=$('#updBtn');b.disabled=true;b.textContent='Downloading…';try{const n=await api('update_library');toast(`Library updated — ${n} agent files`);await refresh()}finally{b.disabled=false;b.textContent='Update library'}}
+
+/* ---------- Editor ---------- */
+function splitFM(t){const m=t.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);if(!m)return{rows:[],body:t};const rows=[];
+ m[1].split(/\r?\n/).forEach(l=>{const k=l.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);if(k)rows.push({k:k[1],v:k[2]});else if(rows.length&&rows[rows.length-1].k!==undefined)rows[rows.length-1].v+='\n'+l;else rows.push({raw:l})});return{rows,body:m[2]}}
+const build=e=>'---\n'+e.rows.map(r=>r.raw!==undefined?r.raw:r.k+':'+(r.v&&!r.v.startsWith('\n')?' ':'')+r.v).join('\n')+'\n---\n'+e.body.replace(/^\n+/,'\n');
+const TEMPLATE='---\nname: New Agent\ndescription: What this agent does and when to use it\n---\n\n# Role\n\nYou are…\n\n## Rules\n\n- \n';
+async function openAgent(rel){const t=await api('read_agent',rel);S.ed={rel,...splitFM(t)};render()}
+function newAgent(){S.ed={rel:null,...splitFM(TEMPLATE)};render()}
+function rEditor(v){const e=S.ed;
+ v.innerHTML=`<div class="row"><button class="ghost" onclick="go('library')">← Back</button><span class="cap grow">${e.rel?esc(e.rel):'New agent — saved to custom/'}</span>${e.rel?'<button class="ghost danger" onclick="delAgent()">Delete</button>':''}<button class="ghost" onclick="syncOne()">Sync…</button><button class="white" onclick="saveAgent()">Save</button></div>
+ <div class="scroll"><div class="cap" style="margin-bottom:8px">Frontmatter</div><div class="fields" id="fm">${e.rows.map((r,i)=>r.raw!==undefined?`<div></div><div style="color:var(--mu);font:12px Consolas,monospace;padding:6px">${esc(r.raw)}</div><div></div>`:`<input class="in" value="${esc(r.k)}" oninput="S.ed.rows[${i}].k=this.value"><textarea class="in" rows="${Math.min(6,r.v.split('\n').length)}" oninput="S.ed.rows[${i}].v=this.value">${esc(r.v)}</textarea><button class="x" onclick="S.ed.rows.splice(${i},1);rEditor($('#view'))">✕</button>`).join('')}</div>
+ <button class="ghost" style="margin:10px 0 18px" onclick="S.ed.rows.push({k:'',v:''});rEditor($('#view'))">+ Add field</button>
+ <div class="cap" style="margin-bottom:8px">Instructions</div><textarea class="in" id="body" style="width:100%;min-height:360px" oninput="S.ed.body=this.value">${esc(e.body)}</textarea></div>
+ <div class="chips">${['Make it stricter','Shorten it','Add a checklist','Add output format','Add tools section'].map(c=>`<button class="chip" onclick="aiEdit('${c}')">${c}</button>`).join('')}</div>
+ <div class="bar"><input id="ai" placeholder="Ask the model to change this agent…"><button class="white" id="aib" onclick="aiEdit()">Generate</button></div>`;
+ $('#ai').onkeydown=x=>{if(x.key==='Enter')aiEdit()};renderNav()}
+async function saveAgent(){const nm=(S.ed.rows.find(r=>r.k==='name')||{}).v;if(!nm)return toast('Add a “name” field first.',true);
+ const r=await api('save_agent',S.ed.rel,build(S.ed));S.ed.rel=r.rel;await refresh();toast('Saved');rEditor($('#view'))}
+async function delAgent(){if(!await ask('Delete this agent from the library?',{ok:'Delete'}))return;await api('delete_agent',S.ed.rel);S.sel.delete(S.ed.rel);S.ed=null;await refresh();toast('Deleted')}
+async function syncOne(){if(!S.ed.rel)await saveAgent();if(!S.ed.rel)return;S.sel=new Set([S.ed.rel]);S.page='library';S.ed=null;render();toast('Pick a project and target, then press Sync.')}
+async function aiEdit(chip){const i=chip||$('#ai').value.trim();if(!i)return toast('Describe the change first.',true);const b=$('#aib');b.disabled=true;b.textContent='Working…';
+ try{const t=await api('ai_edit',i,build(S.ed));const n=splitFM(t);S.ed.rows=n.rows;S.ed.body=n.body;rEditor($('#view'));toast('Updated — review, then Save')}finally{const b2=$('#aib');if(b2){b2.disabled=false;b2.textContent='Generate'}}}
+
+/* ---------- Builder ---------- */
+function rBuilder(v){v.innerHTML=`<div class="cap">Builder — describe an agent, the model writes the file</div>
+ <div class="ostage" style="flex:1;min-height:260px"><canvas id="orbc"></canvas><div class="hero-t"><h2>What should your agent do?</h2><p>It will open in the editor so you can adjust and save it.</p></div></div>
+ <div class="chips">${['Python + CUDA desktop developer','Code reviewer','Security auditor','Frontend UI engineer','Test writer','Product manager'].map(c=>`<button class="chip" onclick="build_(this.textContent)">${c}</button>`).join('')}</div>
+ <div class="bar"><input id="bi" placeholder="Describe the agent… e.g. “Senior reviewer for Python desktop apps that checks threading and GPU memory use”"><button class="white" id="bb" onclick="build_()">Generate</button></div>`;
+ Orb.state='idle';Orb.target=0;Orb.mount($('#orbc'));$('#bi').onkeydown=x=>{if(x.key==='Enter')build_()}}
+async function build_(c){const i=c||$('#bi').value.trim();if(!i)return toast('Describe the agent first.',true);const b=$('#bb');b.disabled=true;b.textContent='Working…';Orb.state='thinking';
+ try{const t=await api('ai_edit','Create an agent for: '+i,'');S.ed={rel:null,...splitFM(t)};render()}finally{Orb.state='idle';b.disabled=false;b.textContent='Generate'}}
+
+/* ---------- Projects ---------- */
+async function rProjects(v){const P=S.cfg.projects||[];
+ v.innerHTML=`<div class="row"><div class="cap grow">Projects — folders where agents are installed</div><button class="white" onclick="addProject()">+ Add project folder</button></div><div class="scroll" id="pl">${P.length?'':'<div class="empty">Add the root folder of a VS Code project to install, update or remove agents in it.</div>'}</div>`;
+ for(const p of P){const d=document.createElement('div');d.className='card';d.style.cssText='margin-bottom:12px;cursor:default';
+  d.innerHTML=`<div class="row"><h4 class="grow" style="word-break:break-all">${esc(p)}</h4><button class="ghost" data-a="code">Open in VS Code</button><button class="ghost" data-a="dir">Folder</button><button class="ghost danger" data-a="rm">Remove</button></div><div class="st" style="color:var(--mu)">Scanning…</div>`;
+  d.querySelector('[data-a=code]').onclick=()=>api('open_vscode',p);d.querySelector('[data-a=dir]').onclick=()=>api('open_path',p);
+  d.querySelector('[data-a=rm]').onclick=async()=>{await api('remove_project',p);S.cfg.projects=S.cfg.projects.filter(x=>x!==p);render()};
+  $('#pl').appendChild(d);projStatus(p,d.querySelector('.st'))}}
+async function projStatus(p,el){const st=await api('project_status',p);const ks=Object.keys(st);
+ el.innerHTML=ks.length?ks.map(k=>`<div style="margin-top:8px"><span class="cap">${esc(S.targets[k].label)} · ${esc(S.targets[k].dir)}</span><div>${st[k].map(f=>`<span class="pill ${f.known?'':'unk'}">${esc(f.file)}<button title="Remove from project" data-k="${k}" data-f="${esc(f.file)}">✕</button></span>`).join('')}</div></div>`).join(''):'No agents installed yet.';
+ el.querySelectorAll('button[data-k]').forEach(b=>b.onclick=async()=>{await api('unsync',p,b.dataset.k,b.dataset.f);projStatus(p,el)})}
+async function addProject(){const p=await api('pick_folder');if(!p)return;await api('add_project',p);if(!S.cfg.projects.includes(p))S.cfg.projects.push(p);render()}
+
+/* ---------- Packs ---------- */
+function rPacks(v){const N=Object.keys(S.cfg.packs||{});
+ v.innerHTML=`<div class="cap">Packs — saved agent sets you can install in one click</div><div class="scroll">${N.length?N.map(n=>`<div class="card" style="margin-bottom:12px;cursor:default"><div class="row"><h4 class="grow">${esc(n)}</h4><span style="color:var(--mu)">${S.cfg.packs[n].length} agents</span></div><div>${S.cfg.packs[n].map(r=>`<span class="pill unk">${esc(r.split('/').pop())}</span>`).join('')}</div><div class="row" style="margin-top:8px"><select class="in" onchange="S.target=this.value">${tgtOpts()}</select><select class="in" onchange="S.project=this.value"><option value="">Select project…</option>${projOpts()}</select><button class="white" onclick="applyPack('${esc(n).replace(/'/g,"\\'")}')">Install</button><button class="ghost danger" onclick="delPack('${esc(n).replace(/'/g,"\\'")}')">Delete</button></div></div>`).join(''):'<div class="empty">No packs yet. In Library, select agents and choose “Save as pack”.</div>'}</div>`}
+async function applyPack(n){if(!S.project)return toast('Choose a project first.',true);const c=await api('apply_pack',n,S.project,S.target);toast(`Installed ${c} agent(s)`)}
+async function delPack(n){if(!await ask(`Delete pack “${n}”?`,{ok:'Delete'}))return;await api('delete_pack',n);delete S.cfg.packs[n];render()}
+
+/* ---------- API Keys ---------- */
+const KEYS=[
+ {id:'kilo',name:'Kilo Gateway',badge:'Free models · Auto Free',url:'https://app.kilo.ai',page:'app.kilo.ai',
+  steps:['Open <b>app.kilo.ai</b> and sign in (or create a free account).','Open your profile / <b>API Keys</b> and generate a key.','Paste it below and press <b>Save &amp; use</b>. The model is set to <b>Auto Free</b>.'],
+  note:'Auto Free rotates through the free models, like in Kilo Code. Prompts may be logged by the upstream providers: do not use it for sensitive code. The gateway address and the way to get the key come from public docs and may change.'},
+ {id:'nvidia',name:'NVIDIA (build.nvidia.com)',badge:'Free for prototyping',url:'https://build.nvidia.com/settings/api-keys',page:'build.nvidia.com',
+  steps:['Open <b>build.nvidia.com</b> and click <b>Login</b>. Create a free NVIDIA account or sign in.','Complete the verification if it asks for one (email, sometimes a phone check).','Open your profile menu → <b>API Keys</b> (or click <b>Get API Key</b> on any model page).','Click <b>Generate API Key</b> and copy it. It starts with <code>nvapi-</code>.','Paste it below and press <b>Save &amp; use</b>. Then pick a model from the list.'],
+  note:'Free access is limited by rate limits, and NVIDIA retires models from time to time: always choose one from the “Load models” list.'},
+ {id:'anthropic',name:'Anthropic (Claude)',badge:'Pay as you go',url:'https://platform.claude.com/settings/keys',page:'platform.claude.com',
+  steps:['Open <b>platform.claude.com</b> and sign in or create an account. This is separate from a Claude chat subscription.','Add credits or a payment method under <b>Billing</b> (API usage is billed separately).','Go to <b>Settings → API keys</b> and click <b>Create key</b>. Give it a name.','Copy the key (starts with <code>sk-ant-</code>). It is shown only once.','Paste it below and press <b>Save &amp; use</b>.'],
+  note:'If you lose the key you cannot see it again: just create a new one.'},
+ {id:'openai',name:'OpenAI',badge:'Pay as you go',url:'https://platform.openai.com/api-keys',page:'platform.openai.com',
+  steps:['Open <b>platform.openai.com</b> and sign in or create an account.','Add a payment method or credits under <b>Billing</b>. A ChatGPT subscription does not include API usage.','Open <b>API keys</b> and click <b>Create new secret key</b>.','Copy the key (starts with <code>sk-</code>). It is shown only once.','Paste it below and press <b>Save &amp; use</b>.'],note:''},
+ {id:'gemini',name:'Google Gemini',badge:'Free tier available',url:'https://aistudio.google.com/apikey',page:'aistudio.google.com',
+  steps:['Open <b>Google AI Studio</b> (aistudio.google.com) and sign in with your Google account.','Go to <b>Get API key</b> and click <b>Create API key</b>. Choose or create a Google Cloud project when asked.','Copy the key.','Paste it below and press <b>Save &amp; use</b>.'],
+  note:'The free tier has daily and per-minute limits that Google changes over time.'},
+ {id:'openrouter',name:'OpenRouter',badge:'Many models, one key',url:'https://openrouter.ai/keys',page:'openrouter.ai',
+  steps:['Open <b>openrouter.ai</b> and sign up (Google or GitHub login works).','Go to <b>Keys</b> and click <b>Create Key</b>. Name it, optionally set a spending limit.','Copy the key (starts with <code>sk-or-</code>).','Add credits if you want paid models. Some models are offered free (their names end in <code>:free</code>) with rate limits.','Paste it below and press <b>Save &amp; use</b>.'],note:''},
+ {id:'groq',name:'Groq',badge:'Free tier available',url:'https://console.groq.com/keys',page:'console.groq.com',
+  steps:['Open <b>console.groq.com</b> and sign in or create an account.','Go to <b>API Keys</b> and click <b>Create API Key</b>.','Copy the key (starts with <code>gsk_</code>). It is shown only once.','Paste it below and press <b>Save &amp; use</b>.'],
+  note:'Fast, but the free tier has strict rate limits: avoid very large teams (packs) with it.'},
+ {id:'ollama',name:'Ollama (local, no key)',badge:'Runs on your PC',url:'https://ollama.com/download',page:'ollama.com',nokey:true,
+  steps:['Install Ollama from <b>ollama.com/download</b> and leave it running.','Open a terminal and download a coding model, for example <code>ollama pull qwen2.5-coder:7b</code>.','With 6–12 GB of VRAM, 7B–14B models run well. Bigger ones will be slow.','Press <b>Use Ollama</b> below, then pick the model from the list.'],
+  note:'No key, no cost, nothing leaves your PC. Folder tools need a model that supports tool calling; otherwise folders are attached as a read-only snapshot.'},
+ {id:'custom',name:'Custom (OpenAI-compatible)',badge:'Any service',nokey:true,settings:true,
+  steps:['Works with any service that speaks the OpenAI API: LM Studio (<code>http://localhost:1234/v1</code>), vLLM, Together, DeepInfra, a company gateway…','In Settings choose <b>Custom</b>, enter the Base URL (usually ends in <code>/v1</code>) and the key if the service needs one.','Press <b>Load models</b>, pick one and <b>Test connection</b>.'],note:''}];
+async function rKeys(v){const K=S.cfg.keys||{};let st={};try{st=await api('key_status')}catch(e){}
+ const hasCool=Object.values(st).some(a=>a.some(x=>x>0));clearTimeout(S.kt);if(hasCool&&S.page==='apikeys')S.kt=setTimeout(()=>{if(S.page==='apikeys'&&!document.activeElement.matches('input'))rKeys($('#view'))},3000);
+ const klist=k=>{const L=K[k.id]||[];if(!L.length)return '';return `<div class="klist">${L.map((x,i)=>{const c=(st[k.id]||[])[i]||0;return `<div class="krow"><span class="kn">${i+1}</span><code>••••${esc(x.slice(-4))}</code><span class="ks ${c?'cool':''}">${c?`rate limited · ready in ${c}s`:i===0?'in use first':'backup'}</span><span class="grow"></span>${i>0?`<button class="x" title="Use this key first" onclick="keyUp('${k.id}',${i})">↑</button>`:''}<button class="x" title="Remove key" onclick="keyDel('${k.id}',${i})">✕</button></div>`}).join('')}</div>`};
+ v.innerHTML=`<div class="cap">API Keys — where to get them, step by step</div><div class="scroll"><p style="color:var(--mu);max-width:860px;margin-bottom:14px">Pick a provider, follow the steps on its website, then paste the key here. You can add <b>several keys per provider</b> (for example from different accounts): they are used in order, and when one hits its rate limit or quota the next one takes over automatically. Keys are stored on this PC only (<code>~/.blackbone-agents/config.json</code>, not encrypted) and sent only to that provider. Prices, free tiers and menus change, so the provider's page always wins.</p>
+ <div class="kgrid">${KEYS.map(k=>{const n=(K[k.id]||[]).length;return `<div class="kc"><h3>${esc(k.name)}<span class="badge">${esc(k.badge)}</span>${n&&!k.nokey?`<span class="ok">✓ ${n} key${n>1?'s':''} saved</span>`:''}${S.cfg.provider===k.id?'<span class="ok">● in use</span>':''}</h3>
+  <ol>${k.steps.map(t=>`<li>${t}</li>`).join('')}</ol>${k.note?`<div class="nt">${k.note}</div>`:''}${klist(k)}
+  <div class="acts">${(!k.nokey)?`<input class="in" id="k_${k.id}" type="password" placeholder="${n?'Paste a backup key':'Paste your key here'}" onkeydown="if(event.key==='Enter')addKey('${k.id}',${n?'false':'true'})">`:''}<div class="row">${k.url?`<button class="ghost" onclick="openUrl('${k.url}')">Open ${esc(k.page)} ↗</button>`:''}<span class="grow"></span>
+  ${k.settings?`<button class="white sm" onclick="go('settings')">Open Settings</button>`:k.nokey?`<button class="white sm" onclick="useProvider('${k.id}')">Use Ollama</button>`:n?`<button class="ghost" onclick="addKey('${k.id}',false)">Add key</button><button class="white sm" onclick="useProvider('${k.id}')">${S.cfg.provider===k.id?'Models…':'Use this provider'}</button>`:`<button class="white sm" onclick="addKey('${k.id}',true)">Save &amp; use</button>`}</div></div></div>`}).join('')}</div></div>`}
+async function openUrl(u){await api('open_url',u)}
+async function addKey(id,use){const i=$('#k_'+id),key=i?i.value.trim():'';if(!key)return toast('Paste the key first.',true);
+ S.cfg.keys=await api('add_key',id,key);if(S.cfg.provider===id)S.cfg.api_key=(S.cfg.keys[id]||[])[0]||'';
+ if(use)return useProvider(id);rKeys($('#view'));toast('Key added. It is used when the earlier ones hit their limit.')}
+async function keyDel(id,i){S.cfg.keys=await api('remove_key',id,i);if(S.cfg.provider===id)S.cfg.api_key=(S.cfg.keys[id]||[])[0]||'';rKeys($('#view'))}
+async function keyUp(id,i){S.cfg.keys=await api('move_key_up',id,i);if(S.cfg.provider===id)S.cfg.api_key=(S.cfg.keys[id]||[])[0]||'';rKeys($('#view'))}
+async function useProvider(id){const p=S.providers[id],first=((S.cfg.keys||{})[id]||[])[0]||'';
+ const v={provider:id,base_url:p.base_url,model:S.cfg.provider===id&&S.cfg.model?S.cfg.model:p.model,api_key:first};
+ const r=await api('save_settings',v);Object.assign(S.cfg,v);S.cfg.keys=r.keys||S.cfg.keys;go('settings');loadModels().catch(()=>{});toast('Provider selected. Loading the model list…')}
+
+/* ---------- Settings ---------- */
+function rSettings(v){const c=S.cfg;
+ v.innerHTML=`<div class="cap">Settings</div><div class="scroll"><div class="set">
+ <label>Provider</label><select class="in" id="f_provider">${Object.entries(S.providers).map(([k,p])=>`<option value="${k}" ${c.provider===k?'selected':''}>${esc(p.label)}</option>`).join('')}</select>
+ <label>Base URL</label><input class="in" id="f_base_url" value="${esc(c.base_url)}">
+ <label>API key</label><input class="in" id="f_api_key" type="password" value="${esc(c.api_key)}" placeholder="Not needed for Ollama"><span></span><div style="color:var(--mu);font-size:12px;margin-top:-6px">This is the first key. Add backup keys in the API Keys tab: they are used automatically when this one hits its limit.</div>
+ <label>Model</label><div class="row"><input class="in" id="f_model" list="models" placeholder="Press “Load models” to see what is available" value="${esc(c.model)}"><datalist id="models"></datalist><button class="ghost" style="white-space:nowrap" title="Rotate through the free models (Kilo Gateway or OpenRouter)" onclick="$('#f_model').value='auto-free'">✨ Auto Free</button><button class="ghost" style="white-space:nowrap" onclick="loadModels()">Load models</button></div>
+ <label>Library folder</label><div class="row"><input class="in" id="f_library" value="${esc(c.library)}"><button class="ghost" onclick="pickLib()">Browse</button></div>
+ <label>Library source (zip)</label><input class="in" id="f_repo_zip" value="${esc(c.repo_zip)}">
+ <label>Agents at once (teams)</label><input class="in" id="f_parallel" type="number" min="1" max="8" value="${c.parallel||2}" title="How many team agents are sent to the model at the same time. Lower it if you get rate-limit errors.">
+ <label>Max steps per answer</label><input class="in" id="f_max_steps" type="number" min="1" max="1000" value="${c.max_steps||100}" title="How many file/tool rounds an agent may do for one answer. If it stops, write continue.">
+ <label>Default target</label><select class="in" id="f_default_target">${Object.entries(S.targets).map(([k,t])=>`<option value="${k}" ${c.default_target===k?'selected':''}>${esc(t.label)} · ${esc(t.dir)}</option>`).join('')}</select>
+ <span></span><div class="row"><button class="white" onclick="saveSet()">Save settings</button><button class="ghost" onclick="testModel()">Test connection</button></div></div>
+ <p style="color:var(--mu);margin-top:18px;max-width:760px">The API key is stored locally in your user folder and is only sent to the provider you selected. Model names change over time — edit the field to any model your provider offers.</p></div>`;
+ $('#f_provider').onchange=e=>{const p=S.providers[e.target.value];$('#f_base_url').value=p.base_url;$('#f_model').value=p.model;$('#f_api_key').value=((S.cfg.keys||{})[e.target.value]||[])[0]||'';if(fv('api_key')&&p.base_url)loadModels().catch(()=>{})}}
+const fv=k=>$('#f_'+k).value.trim();
+async function saveSet(){const v={};['provider','base_url','api_key','model','library','repo_zip','default_target'].forEach(k=>v[k]=fv(k));
+ v.parallel=Math.min(8,Math.max(1,parseInt(fv('parallel'))||2));v.max_steps=Math.min(1000,Math.max(1,parseInt(fv('max_steps'))||100));const r=await api('save_settings',v);Object.assign(S.cfg,v);S.cfg.keys=r.keys||S.cfg.keys;S.target=v.default_target;if(r.lib_changed)await refresh();else render();toast('Settings saved')}
+async function loadModels(){const v={};['provider','base_url','api_key','model','library','repo_zip','default_target'].forEach(k=>v[k]=fv(k));
+ const sr=await api('save_settings',v);Object.assign(S.cfg,v);S.cfg.keys=sr.keys||S.cfg.keys;const L=await api('list_models');let s=$('#msel');if(!s){s=document.createElement('select');s.id='msel';s.className='in';s.style.cssText='margin-top:8px;grid-column:2';$('#f_model').parentElement.after(s)}
+ S.models=L;s.innerHTML=`<option value="">▼ Pick a model (${L.length} available)</option>`+L.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');s.onchange=()=>{if(s.value){$('#f_model').value=s.value}};toast(`${L.length} models loaded — pick one from the list under Model`)}
+async function testModel(){await saveSet();toast('Testing…');const r=await api('test_model');toast('Model replied: '+r)}
+async function pickLib(){const p=await api('pick_folder');if(p)$('#f_library').value=p}
+
+
+/* ---------- Orb ---------- */
+const Orb={state:'idle',target:0,lv:0,t:0,cv:null,run:false,
+ mount(cv){this.cv=cv;if(!this.mesh){this.nx=19;this.ny=10;this.mesh=[];for(let j=0;j<this.ny;j++)for(let i=0;i<this.nx;i++)this.mesh.push({gx:i/(this.nx-1)*2-1+(Math.random()-.5)*.05,z:j/(this.ny-1)+(Math.random()-.5)*.04});
+  this.pts=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6.28}))}
+  if(!this.run){this.run=true;requestAnimationFrame(()=>this.frame())}},
+ frame(){const cv=this.cv;if(!cv||!cv.isConnected){this.run=false;return}
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const t=this.t+=.016;this.lv+=(this.target-this.lv)*.18;const L=this.lv,th=this.state==='thinking';
+  const cx=W/2,R=Math.max(30,Math.min(62,H*.15))*(1+.1*L),oy=H*.31,hy=H*.52;
+  /* mesh */
+  const P=this.mesh.map(m=>{const s=.35+.65*m.z,d=Math.hypot(m.gx*.9,(m.z-.6)*1.3),dome=Math.max(0,1-d*d*1.25),w=Math.sin(d*9-t*3.2)*L*.9+Math.sin(d*5-t)*.15;
+   return{x:cx+m.gx*W*.62*s,y:hy+(H-hy)*Math.pow(m.z,1.15)*.98-dome*(1+w*.35)*H*.1,b:dome}});
+  /* light cone */
+  const cg=g.createLinearGradient(0,oy+R,0,hy+(H-hy)*.5);cg.addColorStop(0,'rgba(150,170,255,'+(.16+.1*L)+')');cg.addColorStop(1,'rgba(150,170,255,0)');
+  g.fillStyle=cg;g.beginPath();g.moveTo(cx-R*.5,oy+R*.9);g.lineTo(cx+R*.5,oy+R*.9);g.lineTo(cx+W*.1,hy+(H-hy)*.5);g.lineTo(cx-W*.1,hy+(H-hy)*.5);g.fill();
+  const nx=this.nx;g.lineWidth=1;
+  for(let j=0;j<this.ny;j++)for(let i=0;i<nx;i++){const a=P[j*nx+i];
+   [[1,0],[0,1],[1,1]].forEach(([di,dj],k)=>{if(k===2&&(i+j)%2)return;const ii=i+di,jj=j+dj;if(ii>=nx||jj>=this.ny)return;const b=P[jj*nx+ii];
+    g.strokeStyle='rgba(150,165,235,'+(.08+.3*(a.b+b.b)/2)+')';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()})}
+  for(const p of P){const r=.7+2.4*p.b*(1+.4*L);if(p.b>.55){g.shadowColor='#9fb0ff';g.shadowBlur=10}g.fillStyle='rgba(235,240,255,'+(.25+.75*p.b)+')';g.beginPath();g.arc(p.x,p.y,r,0,6.283);g.fill();g.shadowBlur=0}
+  for(const p of this.pts){const a=.15+.55*Math.pow(Math.sin(t*1.4+p.p),2);g.fillStyle='rgba(235,240,255,'+a+')';g.beginPath();g.arc(p.x*W,hy-20+p.y*(H-hy+20),1.1,0,6.283);g.fill()}
+  /* glow + rings */
+  const gl=g.createRadialGradient(cx,oy,R*.8,cx,oy,R*2.5);gl.addColorStop(0,'rgba(110,130,235,'+(.28+.3*L)+')');gl.addColorStop(1,'rgba(110,130,235,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(190,205,255,'+(.3+.25*L)+')';g.lineWidth=1.2;g.beginPath();g.arc(cx,oy,R+10,0,6.283);g.stroke();
+  g.setLineDash(th?[7,9]:[]);g.lineDashOffset=-t*45;g.globalAlpha=.7;g.beginPath();g.arc(cx,oy,R+17,0,6.283);g.stroke();g.globalAlpha=1;g.setLineDash([]);
+  /* sphere */
+  g.save();g.beginPath();g.arc(cx,oy,R,0,6.283);g.clip();
+  const sg=g.createRadialGradient(cx-R*.35,oy-R*.4,R*.1,cx,oy,R);sg.addColorStop(0,'#e6ecff');sg.addColorStop(.35,'#8c9fe0');sg.addColorStop(.75,'#3c4a8c');sg.addColorStop(1,'#171c3c');g.fillStyle=sg;g.fillRect(cx-R,oy-R,2*R,2*R);
+  for(let k=0;k<7;k++){const an=t*(.18+k*.05)*(1+L*2)+k*1.7,px=cx+Math.cos(an)*R*.55,py=oy+Math.sin(an*1.3)*R*.55,rr=R*(.5+.2*Math.sin(t+k));
+   const c=g.createRadialGradient(px,py,0,px,py,rr);c.addColorStop(0,k%2?'rgba(255,255,255,.26)':'rgba(15,25,80,.34)');c.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=c;g.fillRect(cx-R,oy-R,2*R,2*R)}
+  const ed=g.createRadialGradient(cx,oy,R*.6,cx,oy,R);ed.addColorStop(0,'rgba(0,0,0,0)');ed.addColorStop(1,'rgba(0,0,10,.4)');g.fillStyle=ed;g.fillRect(cx-R,oy-R,2*R,2*R);g.restore();
+  requestAnimationFrame(()=>this.frame())}};
+const Voice={ctx:null,src:null,id:0};
+const STATE_TXT={idle:'Say something',thinking:'Thinking…',speaking:'Speaking…'};
+function setOrbState(s){Orb.state=s;const o=$('#ostate');if(o)o.textContent=STATE_TXT[s];const b=$('#stopb');if(b)b.style.display=s==='speaking'?'':'none'}
+function stopSpeak(){Voice.id++;try{Voice.src&&Voice.src.stop()}catch(e){}Voice.src=null;try{speechSynthesis.cancel()}catch(e){}Orb.target=0;setOrbState(Chat.busy?'thinking':'idle')}
+const sentences=t=>(t.replace(/\s+/g,' ').trim().match(/[^.!?…]+[.!?…]*\s*/g)||[t]).map(s=>s.trim()).filter(Boolean);
+async function playB64(b64,my){const ctx=Voice.ctx||(Voice.ctx=new AudioContext());await ctx.resume();
+ const ab=await ctx.decodeAudioData(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer);if(Voice.id!==my)return;
+ const src=ctx.createBufferSource(),an=ctx.createAnalyser();src.buffer=ab;an.fftSize=512;src.connect(an);an.connect(ctx.destination);Voice.src=src;const buf=new Uint8Array(an.fftSize);
+ const tick=()=>{if(Voice.src!==src)return;an.getByteTimeDomainData(buf);let s=0;for(const v of buf){const x=(v-128)/128;s+=x*x}Orb.target=Math.min(1,Math.sqrt(s/buf.length)*4.5);requestAnimationFrame(tick)};
+ await new Promise(res=>{src.onended=res;src.start();tick()});if(Voice.src===src){Voice.src=null;Orb.target=0}}
+function sysSpeak(t,my){return new Promise(res=>{if(!('speechSynthesis' in window))return res();const u=new SpeechSynthesisUtterance(t);
+ const iv=setInterval(()=>{Orb.target=.3+.35*Math.abs(Math.sin(Date.now()/130))},60);const end=()=>{clearInterval(iv);Orb.target=0;res()};u.onend=end;u.onerror=end;speechSynthesis.speak(u)})}
+async function speak(text){stopSpeak();const my=Voice.id,clean=text.replace(/[*_`#>]/g,'');setOrbState('speaking');
+ if(S.tts&&S.tts.ready){const jobs=sentences(clean).slice(0,40).map(p=>pywebview.api.speak(p,S.cfg.voice,1.0));
+  for(const j of jobs){if(Voice.id!==my)return;const r=await j;if(!r.ok){toast(r.error,true);break}await playB64(r.data,my)}}
+ else await sysSpeak(clean,my);
+ if(Voice.id===my)setOrbState('idle')}
+
+/* ---------- Chat ---------- */
+let rateT=null;function watchRate(on){clearInterval(rateT);if(!on)return;rateT=setInterval(async()=>{if(!Chat.busy){watchRate(false);return}
+ let r;try{r=await pywebview.api.rate_status()}catch(e){return}const o=$('#ostate');if(o&&Orb.state==='thinking')o.textContent=r.data>0?`Rate limit — retrying in ${r.data}s…`:STATE_TXT.thinking},1000)}
+const Chat={msgs:[],busy:false,agent:'',id:'',run:0};
+function rChat(v){const G={};S.agents.forEach(a=>(G[a.category]=G[a.category]||[]).push(a));
+ const packs=Object.keys(S.cfg.packs||{});const popts=packs.length?`<optgroup label="Teams (packs) — all agents answer at once">${packs.map(n=>`<option value="pack:${esc(n)}" ${Chat.agent==='pack:'+n?'selected':''}>${esc(n)} — ${S.cfg.packs[n].length} agents</option>`).join('')}</optgroup>`:'';
+ const opts='<option value="">Plain assistant (no agent)</option>'+popts+Object.keys(G).sort().map(c=>`<optgroup label="${esc(catName(c))}">${G[c].map(a=>`<option value="${esc(a.rel)}" ${Chat.agent===a.rel?'selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>`).join('');
+ v.innerHTML=`<div class="row"><select class="in" id="ca" style="max-width:340px" onchange="Chat.agent=this.value">${opts}</select><select class="in" id="cp" style="max-width:250px" title="What the agents may do without asking you" onchange="setPerm(this.value)">${permOpts()}</select><select class="in" id="cm" style="max-width:260px" title="Model" onchange="setModel(this.value)">${modelOpts()}</select><button class="ghost" onclick="togVoice()">Voice: ${S.cfg.speak?'on':'off'}</button><select class="in" style="max-width:230px" onchange="setVoice(this.value)">${Object.entries(S.voices||{}).map(([k,l])=>`<option value="${k}" ${S.cfg.voice===k?'selected':''}>${esc(l)}</option>`).join('')}</select><span class="grow"></span><button class="ghost" id="stopb" style="display:none" onclick="stopSpeak()">Stop voice</button><button class="ghost" onclick="newChat()">New chat</button></div>
+ <div class="row frow" id="frow">${fRow()}</div><div id="ttsb"></div><div class="ostage"><canvas id="orbc"></canvas><div class="ostate" id="ostate"></div></div><div class="scroll msgs" id="msgs"></div>
+ <div class="bar"><input id="ci" placeholder="Talk to your agent…"><button class="white" id="sendb" onclick="sendChat()">Send</button><button class="ghost danger" id="stopa" style="display:none" onclick="stopChat()">■ Stop</button></div>`;
+ $('#ci').onkeydown=e=>{if(e.key==='Enter')sendChat()};Orb.mount($('#orbc'));setOrbState(Chat.busy?'thinking':'idle');renderMsgs();busyUI();ttsBanner()}
+function fRow(){const F=S.cfg.chat_folders||[],P=(S.cfg.projects||[]).filter(p=>!F.some(f=>f.path===p));
+ return `<span class="cap">Folders</span>${F.map((f,i)=>`<span class="fp ${f.write?'w':''}" title="${esc(f.path)}">📁 ${esc(f.path.split(/[\\/]/).filter(Boolean).pop()||f.path)}<select title="What agents may do here" onchange="setFMode(${i},this.value==='w')"><option value="r" ${f.write?'':'selected'}>Read only</option><option value="w" ${f.write?'selected':''}>Can edit files</option></select><button title="Detach folder" onclick="rmFolder(${i})">✕</button></span>`).join('')}
+ <button class="ghost sm" style="padding:6px 14px" onclick="addFolder()">+ Add folder</button>${P.length?`<select class="in" style="width:190px;padding:6px 10px" onchange="if(this.value)addFolder(this.value)"><option value="">Add from projects…</option>${P.map(p=>`<option value="${esc(p)}">${esc(p.split(/[\\/]/).filter(Boolean).pop()||p)}</option>`).join('')}</select>`:''}
+ ${F.length?'<span style="color:var(--mu);font-size:12px">Agents can look into these folders'+(F.some(f=>f.write)?'; “Can edit” folders may be changed (backup in .blackbone-backup).':' (read only).')+'</span>':'<span style="color:var(--mu);font-size:12px">Attach a project folder so agents can read it and work in it.</span>'}`}
+function reF(){const e=$('#frow');if(e)e.innerHTML=fRow()}
+async function addFolder(p){p=p||await api('pick_folder');if(!p)return;S.cfg.chat_folders=await api('add_chat_folder',p,false);reF();toast('Folder attached (read only). Switch it to “Can edit files” if agents should change files.')}
+async function setFMode(i,w){const f=S.cfg.chat_folders[i];S.cfg.chat_folders=await api('set_folder_mode',f.path,w);reF();if(w)toast('Agents can now create and change files in this folder.')}
+async function rmFolder(i){S.cfg.chat_folders=await api('remove_chat_folder',S.cfg.chat_folders[i].path);reF()}
+function actLog(x){if(!x.log||!x.log.length)return '';const ch=x.log.filter(l=>l.startsWith('\u270F')).length;
+ return `<details class="act"><summary>Activity · ${x.log.length} step${x.log.length>1?'s':''}${ch?` · <b>${ch} file change${ch>1?'s':''}</b>`:''}</summary>${x.log.map(esc).join('<br>')}</details>`}
+function renderMsgs(){const m=$('#msgs');if(!m)return;m.innerHTML=Chat.msgs.length?Chat.msgs.map((x,i)=>{const sum=x.agent==='__summary';
+ return `<div class="m ${x.role==='user'?'u':'a'} ${sum?'sum':''} ${x.err?'err':''}">${x.agent?`<div class="who">${sum?'Team summary':esc(x.agent)}</div>`:''}${(x.events||[]).map(e=>evCard(e,x)).join('')}${x.pending?`<span class="pend">${x.queued?'In queue…':'Working…'}</span>`:esc(x.content)}${x.role==='assistant'&&!x.pending?`<button class="sp" title="Read aloud" onclick="speak(Chat.msgs[${i}].content)">🔊</button>`:''}${x.model&&x.role==='assistant'&&!x.pending?`<div class="via">via ${esc(x.model)}</div>`:''}${(x.events&&x.events.length)?'':actLog(x)}</div>`}).join(''):'<div class="empty">Pick an agent or a team (pack), attach a folder if they should look at your project, and say something. Replies are read aloud when Voice is on.</div>';m.scrollTop=m.scrollHeight}
+const PERMS=[['manual','✋ Manual — ask for everything'],['ask','🛡 Ask before edits & commands'],['edits','✏️ Auto edits — ask for commands'],['auto','🚀 Autopilot — never ask']];
+function permOpts(){const p=S.cfg.perm||'ask';return PERMS.map(([k,l])=>`<option value="${k}" ${p===k?'selected':''}>${l}</option>`).join('')}
+async function setPerm(p){S.cfg.perm=p;await api('save_settings',{perm:p});toast(p==='auto'?'Autopilot: agents can edit files and run commands without asking. Press Stop to interrupt them.':p==='manual'?'Manual: you approve every step, reading included.':'Permissions: '+PERMS.find(x=>x[0]===p)[1])}
+const EVI={list_dir:'📂',read_file:'📖',search_files:'🔎',write_file:'✏️',replace_in_file:'✏️',run_command:'>_'},EVT={list_dir:'List',read_file:'Read',search_files:'Search',write_file:'Write',replace_in_file:'Edit',run_command:'Shell'};
+Chat.open={};
+function evCard(e,x){if(!e)return '';const key=x.run+':'+e.i,tg=`ontoggle="Chat.open['${key}']=this.open"`;
+ if(e.type==='reasoning')return `<div class="ev"><details ${Chat.open[key]?'open':''} ${tg}><summary><span class="evt">🧠 Reasoning</span></summary><div class="evb">${esc(e.text)}</div></details></div>`;
+ if(e.type==='text')return `<div class="ev tx">${esc(e.text)}</div>`;
+ const w=e.status==='waiting',open=w||Chat.open[key];
+ const foot=w?`<div class="evf">⏳ Waiting for your permission<span class="grow"></span><button class="white sm" onclick="approve('${x.run}',${e.i},true)">Approve</button><button class="ghost sm danger" onclick="approve('${x.run}',${e.i},false)">Deny</button></div>`
+  :e.status==='denied'?'<div class="evf">⛔ Denied by you</div>':e.appr==='you'?'<div class="evf">🛡 Approved by you</div>':e.cat&&e.cat!=='read'?'<div class="evf">⚡ Auto-approved</div>':'';
+ const st=e.status==='running'?'running…':e.status==='error'?'⚠ error':e.status==='waiting'?'waiting':'';
+ return `<div class="ev ${w?'wait':''} ${e.status==='error'?'bad':''}"><details ${open?'open':''} ${tg}><summary><span class="evt">${EVI[e.tool]||'•'} <b>${EVT[e.tool]||esc(e.tool)}</b> · ${esc(e.title)}</span><span class="evs">${st}</span></summary>${e.inp?`<div class="evb in">${esc(e.inp)}</div>`:''}${e.out?`<div class="evb">${esc(e.out)}</div>`:''}</details>${foot}</div>`}
+async function approve(run,i,ok){const m=Chat.msgs.find(x=>x.run===run);if(m&&m.events&&m.events[i]){m.events[i].status=ok?'running':'denied';m.events[i].appr=ok?'you':'denied';renderMsgs()}await api('approve',run,i,ok)}
+function pollRun(m){if(m._t)return;m._v=0;m._t=setInterval(async()=>{if(!m.pending){clearInterval(m._t);m._t=0;return}
+ try{const r=await pywebview.api.chat_events(m.run,m._v||0);if(r.ok&&r.data.ev.length){const E=m.events=m.events||[];r.data.ev.forEach(e=>{E[e.i]=e});m._v=r.data.v;renderMsgs()}}catch(e){}},600)}
+const newRid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function modelOpts(){const cur=S.cfg.model||'',L=(S.models||[]).filter(m=>m!=='auto-free'&&m!==cur);
+ return `<option value="auto-free" ${cur==='auto-free'?'selected':''}>✨ Auto Free (rotates free models)</option>`+(cur&&cur!=='auto-free'?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:'')+L.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('')}
+async function setModel(m){S.cfg.model=m;await api('save_settings',{model:m});toast(m==='auto-free'?'Auto Free: rotates through the free models of your provider.':'Model: '+m)}
+async function togVoice(){S.cfg.speak=!S.cfg.speak;await api('save_settings',{speak:S.cfg.speak});if(!S.cfg.speak)stopSpeak();rChat($('#view'))}
+async function setVoice(x){S.cfg.voice=x;await api('save_settings',{voice:x})}
+async function sendChat(){const i=$('#ci');const t=i&&i.value.trim();if(!t||Chat.busy)return;i.value='';stopSpeak();if(Chat.agent.startsWith('pack:'))return sendTeam(t);
+ const um={role:'user',content:t},pm={role:'assistant',pending:true,run:newRid(),events:[]};Chat.msgs.push(um,pm);renderMsgs();Chat.busy=true;busyUI();const run=Chat.run;setOrbState('thinking');watchRate(true);pollRun(pm);
+ try{const r=await pywebview.api.chat(Chat.agent,Chat.msgs.filter(m=>!m.pending&&(!m.agent||m.agent==='__summary')),!!S.cfg.speak,false,true,pm.run);if(run!==Chat.run)return;if(!r.ok){toast(r.error||'Something went wrong',true);throw new Error(r.error)}
+  Object.assign(pm,{pending:false,content:r.data,log:r.log||[],model:r.model||'',events:r.events&&r.events.length?r.events:pm.events});Chat.busy=false;busyUI();renderMsgs();saveChat();if(S.cfg.speak)await speak(r.data);else setOrbState('idle')}
+ catch(e){if(run!==Chat.run)return;Chat.msgs=Chat.msgs.filter(m=>m!==um&&m!==pm);renderMsgs();const c=$('#ci');if(c)c.value=t;setOrbState('idle')}finally{if(run===Chat.run){Chat.busy=false;busyUI()}}}
+
+async function sendTeam(t){const name=Chat.agent.slice(5),rels=((S.cfg.packs||{})[name]||[]).filter(r=>S.agents.some(a=>a.rel===r));
+ if(!rels.length)return toast('This pack has no agents in the library.',true);
+ Chat.msgs.push({role:'user',content:t});Chat.busy=true;busyUI();const run=Chat.run;setOrbState('thinking');const base=Chat.msgs.slice();
+ const N=Math.max(1,Math.min(8,parseInt(S.cfg.parallel)||2));const slots=rels.map((r,i)=>{const m={role:'assistant',agent:S.agents.find(a=>a.rel===r).name,content:'',pending:true,queued:i>=N,run:newRid(),events:[]};Chat.msgs.push(m);return{r,m}});renderMsgs();watchRate(true);
+ try{let nx=0;const worker=async()=>{while(nx<slots.length&&run===Chat.run){const{r,m}=slots[nx++];m.queued=false;renderMsgs();pollRun(m);const hist=base.filter(x=>x.role==='user'||(x.agent===m.agent&&!x.pending)).map(x=>({role:x.role,content:x.content}));
+    let res;try{res=await pywebview.api.chat(r,hist,!!S.cfg.speak,true,true,m.run)}catch(e){res={ok:false,error:String(e)}}
+    if(run!==Chat.run)return;m.pending=false;m.err=!res.ok;m.log=res.log||[];m.model=res.model||'';if(res.events&&res.events.length)m.events=res.events;m.content=res.ok?res.data:'Error: '+res.error;renderMsgs()}};
+   await Promise.all(Array.from({length:Math.min(N,slots.length)},worker));if(run!==Chat.run)return;
+  const ok=slots.filter(s=>!s.m.err);let say=ok.length===1?ok[0].m.content:'';
+  if(ok.length>1){const sm={role:'assistant',agent:'__summary',content:'',pending:true};Chat.msgs.push(sm);renderMsgs();
+   const p='The user asked: '+t+'\n\nAnswers from the specialists on the team:\n\n'+ok.map(s=>`[${s.m.agent}]\n${s.m.content}`).join('\n\n')+(ok.some(s=>(s.m.log||[]).some(l=>l.startsWith('\u270F')))?'\n\nFiles changed by the team:\n'+[...new Set(ok.flatMap(s=>s.m.log).filter(l=>l.startsWith('\u270F')))].join('\n'):'')+'\n\nWrite one short combined answer: the key points, any files that were changed and the agreed next steps.';
+   const res=await pywebview.api.chat('',[{role:'user',content:p}],!!S.cfg.speak,false,false);if(run!==Chat.run)return;sm.pending=false;sm.err=!res.ok;sm.content=res.ok?res.data:'Error: '+res.error;renderMsgs();if(res.ok)say=res.data}
+  Chat.busy=false;busyUI();saveChat();if(say&&S.cfg.speak)await speak(say);else setOrbState('idle')}
+ finally{if(run===Chat.run){Chat.busy=false;busyUI()}}}
+
+function busyUI(){const b=$('#sendb'),s=$('#stopa');if(b)b.style.display=Chat.busy?'none':'';if(s)s.style.display=Chat.busy?'':'none'}
+async function stopChat(){if(!Chat.busy)return;Chat.run++;Chat.busy=false;stopSpeak();try{await pywebview.api.stop_chat()}catch(e){}
+ Chat.msgs.forEach(m=>{if(m.pending){m.pending=false;m.queued=false;m.content=m.content||'⏹ Stopped.';(m.events||[]).forEach(e=>{if(e&&e.status==='waiting'){e.status='denied';e.appr='denied'}})}});renderMsgs();busyUI();setOrbState('idle');saveChat();toast('Stopped. Write “continue” to carry on, or send something new.')}
+function newChat(){if(Chat.busy)stopChat();Chat.msgs=[];Chat.id='';stopSpeak();if(S.page==='chat')rChat($('#view'));else go('chat')}
+async function saveChat(){try{const r=await pywebview.api.save_chat({id:Chat.id,agent:Chat.agent,msgs:Chat.msgs});if(r.ok&&r.data)Chat.id=r.data}catch(e){}}
+const agName=a=>a.startsWith('pack:')?'Team '+a.slice(5):(S.agents.find(x=>x.rel===a)||{}).name||(a?a.split('/').pop():'Plain assistant');
+async function rHistory(v){v.innerHTML='<div class="empty">Loading…</div>';const L=await api('list_chats');
+ v.innerHTML=`<div class="row"><span class="cap grow">Saved chats · ${L.length}</span><button class="white" onclick="newChat()">+ New chat</button></div>`+(L.length?`<div class="scroll" style="display:grid;gap:8px;margin-top:10px">${L.map(c=>`<div class="row" style="border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--panel2)"><div class="grow" style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.title)}</div><div style="color:var(--mu);font-size:12px">${esc(agName(c.agent||''))} · ${c.count} messages · ${new Date(c.updated*1000).toLocaleString()}</div></div><button class="white sm" data-o="${c.id}">Open</button><button class="ghost sm" data-e="${c.id}" title="Save as a Markdown file">Export .md</button><button class="ghost sm danger" data-d="${c.id}">✕</button></div>`).join('')}</div>`:'<div class="empty">No saved chats yet. Chats are saved automatically after each answer.</div>');
+ v.querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{const c=await api('load_chat',b.dataset.o);c.msgs.forEach((m,i)=>{m.run='h'+i;(m.events||[]).forEach(e=>{if(e&&e.status==='waiting'){e.status='denied';e.appr='denied'}else if(e&&e.status==='running')e.status='ok'})});Chat.msgs=c.msgs;Chat.id=c.id;Chat.agent=c.agent||'';go('chat')});
+ v.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const p=await api('export_chat',b.dataset.e);toast('Saved: '+p)});
+ v.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await api('delete_chat',b.dataset.d);if(Chat.id===b.dataset.d)Chat.id='';rHistory(v)})}
+async function ttsBanner(){const el=$('#ttsb');if(!el)return;const s=await api('tts_status');S.tts=s;
+ if(s.ready){el.innerHTML='';return}
+ if(!s.pkg)el.innerHTML='<div class="note2">Kokoro is not installed, so the system voice is used. Run <b>start.bat</b> again (it installs it) or <b>pip install kokoro-onnx</b>, then restart.</div>';
+ else if(s.on){el.innerHTML=`<div class="note2">Downloading Kokoro voice… ${s.pct}%</div>`;setTimeout(ttsBanner,800)}
+ else el.innerHTML=`<div class="note2 row">Natural Kokoro voice is not downloaded yet (about 350 MB).<button class="white sm" onclick="dlVoice()">Download voice</button>${s.error?'<span style="color:var(--err)">'+esc(s.error)+'</span>':''}</div>`}
+async function dlVoice(){await api('tts_download');ttsBanner()}
+
+window.addEventListener('pywebviewready',async()=>{const s=await api('get_state');Object.assign(S,{cfg:s.cfg,targets:s.targets,providers:s.providers,voices:s.voices,target:s.cfg.default_target});await refresh()});
+</script></body></html>
