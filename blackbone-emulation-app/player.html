@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>BlackBone Player</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#game{width:100vw;height:100vh}</style></head><body>
+<div id="game"></div>
+<script>
+const q=new URLSearchParams(location.search);
+window.EJS_player="#game";window.EJS_core=q.get("core");window.EJS_gameUrl=q.get("rom");window.EJS_gameName=q.get("name");
+window.EJS_pathtodata="bb://app/ejs/";window.EJS_startOnLoaded=true;window.EJS_color="#4f86ff";
+if(q.get("bios"))window.EJS_biosUrl=q.get("bios");
+const s=document.createElement("script");s.src=EJS_pathtodata+"loader.js";document.body.append(s);
+</script></body></html>

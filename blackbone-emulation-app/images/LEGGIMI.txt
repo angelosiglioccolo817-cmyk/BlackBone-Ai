@@ -1,0 +1,1 @@
+Vuoi usare foto vere delle console? Metti qui un file PNG per ogni console, col nome dell'id: switch.png, ps1.png, nes.png, snes.png, gba.png, md.png ecc. (gli id sono in systems.js, il primo campo di ogni console). L'app le usa al posto dei disegni. Meglio PNG con sfondo trasparente.

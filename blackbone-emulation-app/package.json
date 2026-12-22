@@ -1,0 +1,59 @@
+{
+  "name": "blackbone-emulation",
+  "productName": "BlackBone Emulation",
+  "version": "2.0.0",
+  "description": "Frontend unico per emulare tutte le console",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "app.blackbone.emulation",
+    "productName": "BlackBone Emulation",
+    "files": [
+      "main.js",
+      "preload.js",
+      "systems.js",
+      "embed.js",
+      "index.html",
+      "renderer.js",
+      "player.html",
+      "images/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "BlackBone Emulation",
+      "runAfterFinish": true
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Game"
+    },
+    "asarUnpack": [
+      "node_modules/7zip-bin/**",
+      "node_modules/koffi/**"
+    ]
+  },
+  "dependencies": {
+    "koffi": "^2.9.0",
+    "7zip-bin": "^5.2.0"
+  }
+}
