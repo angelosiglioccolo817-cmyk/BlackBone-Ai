@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "scripts": {
+    "format": "prettier --write templates/index.html static/style.css static/app.js",
+    "format:check": "prettier --check templates/index.html static/style.css static/app.js"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "tabWidth": 2,
+    "trailingComma": "none"
+  }
+}

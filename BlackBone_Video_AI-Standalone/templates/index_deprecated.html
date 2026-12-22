@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BlackBone Video AI</title>
+    <link
+      rel="icon"
+      href="{{ url_for('static', filename='blackbone-icon.svg') }}"
+      type="image/svg+xml"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_deprecated.css', v='1') }}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <div class="brand-name">
+              <span class="brand-gradient">BlackBone <b>AI</b></span>
+            </div>
+            <div class="brand-sub">Studio video</div>
+          </div>
+        </div>
+        <nav class="nav-tabs" aria-label="Navigazione principale">
+          <button class="nav-tab active" data-view="create"><span>✦</span> Genera video</button>
+          <button class="nav-tab" data-view="queue">
+            <span>☷</span> Coda <i id="queueCount">0</i>
+          </button>
+          <button class="nav-tab" data-view="models"><span>◈</span> Modelli</button>
+          <button class="nav-tab" data-view="settings"><span>⚙</span> Impostazioni</button>
+        </nav>
+        <div class="sidebar-engine">
+          <span class="status-dot"></span><span id="engineStatus">WanGP</span>
+        </div>
+      </aside>
+      <div class="app-content">
+        <header class="topbar">
+          <div class="top-context">
+            <span class="top-context-dot"></span> Workspace <span> / </span> BlackBone Video AI
+          </div>
+          <div class="top-status">
+            <span class="gpu-pill" id="appVersionPill">BlackBone Video AI</span>
+            <span class="gpu-pill update-pill" id="updatePill">Controllo Aggiornamenti…</span>
+            <span class="gpu-pill" id="gpuTelemetry"
+              ><span class="status-dot"></span> GPU · in attesa</span
+            >
+          </div>
+        </header>
+        <main>
+          <section class="view active" id="view-create">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow">WORKSPACE / GENERATION</div>
+                <h1>Crea qualcosa di <em>incredibile.</em></h1>
+                <p>Trasforma le tue idee in video con modelli generativi esterni.</p>
+              </div>
+              <div class="heading-chip"><span class="pulse"></span> Studio pronto</div>
+            </div>
+            <div class="create-grid">
+              <div class="left-stack">
+                <section class="panel prompt-panel">
+                  <div class="panel-title">
+                    <div class="title-icon">✧</div>
+                    <div>
+                      <h2>Descrivi il tuo video</h2>
+                      <p>Scrivi la scena, lo stile e il movimento della camera.</p>
+                    </div>
+                    <span class="step-tag">01 / PROMPT</span>
+                  </div>
+                  <div id="promptFields">
+                    <label class="field-label" for="prompt"
+                      >Prompt positivo <span class="required">*</span></label
+                    >
+                    <textarea
+                      id="prompt"
+                      class="prompt-input"
+                      placeholder="Es. Un astronauta cammina in una città futuristica sotto la pioggia, luci al neon viola, camera cinematografica lenta, dettagli realistici…"
+                      rows="5"
+                    ></textarea>
+                    <div class="prompt-footer">
+                      <span
+                        ><span class="sparkle">✦</span> Suggerimento: descrivi soggetto, ambiente,
+                        luce e movimento</span
+                      ><span id="promptCount">0 caratteri</span>
+                    </div>
+                    <div class="field-row">
+                      <div class="field grow">
+                        <label class="field-label" for="negative"
+                          >Prompt negativo <span class="muted">(opzionale)</span></label
+                        ><input
+                          id="negative"
+                          placeholder="blurry, low quality, distorted anatomy…"
+                        />
+                      </div>
+                      <button class="small-button" id="clearPrompt">Pulisci</button>
+                    </div>
+                    <div class="divider"></div>
+                  </div>
+                  <div class="section-subhead">
+                    <div>
+                      <h3>Modalità di generazione</h3>
+                      <p>Scegli come vuoi iniziare la scena.</p>
+                    </div>
+                  </div>
+                  <div class="mode-grid">
+                    <button class="mode-card selected" data-mode="text-to-video">
+                      <span class="mode-symbol">T<span>→</span>▶</span><b>Testo → Video</b
+                      ><small>Genera da un prompt</small>
+                    </button>
+                    <button class="mode-card" data-mode="image-to-video">
+                      <span class="mode-symbol">▧<span>→</span>▶</span><b>Immagine → Video</b
+                      ><small>Anima un'immagine</small>
+                    </button>
+                    <button class="mode-card" data-mode="video-to-video">
+                      <span class="mode-symbol">▶<span>↗</span>▶</span><b>Video → Video</b
+                      ><small>Trasforma una clip</small>
+                    </button>
+                    <button class="mode-card" data-mode="video-continuation">
+                      <span class="mode-symbol">▶<span>→</span>▶</span><b>Continua video</b
+                      ><small>Prolunga una clip</small>
+                    </button>
+                    <button class="mode-card" data-mode="character-swap">
+                      <span class="mode-symbol">◉<span>↗</span>▶</span><b>Sostituisci personaggio</b
+                      ><small>Persona del video → persona della foto</small>
+                    </button>
+                  </div>
+                  <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">↑</div>
+                    <div>
+                      <b id="uploadTitle">Carica il file sorgente</b>
+                      <p id="uploadDescription">
+                        oppure <label for="sourceFile" class="file-link">sfoglia i file</label>
+                      </p>
+                      <small id="fileName">Nessun file selezionato</small>
+                    </div>
+                    <input type="file" id="sourceFile" accept="image/*,video/*" hidden />
+                  </div>
+                  <div class="source-image-preview" id="sourceImagePreview" hidden>
+                    <img id="sourceImagePreviewImg" alt="Anteprima immagine di riferimento" />
+                    <small id="sourceImagePreviewName"></small>
+                    <button class="small-button" id="removeSourceImage" type="button">
+                      Rimuovi immagine
+                    </button>
+                  </div>
+                  <video
+                    id="sourceVideoPreview"
+                    class="source-video-preview"
+                    controls
+                    muted
+                    playsinline
+                    hidden
+                  ></video>
+                  <div class="upload-zone" id="referenceUploadZone" style="display: none">
+                    <div class="upload-icon">▧</div>
+                    <div>
+                      <b>Foto della persona da inserire</b>
+                      <p>
+                        oppure
+                        <label for="referenceFile" class="file-link">sfoglia i file</label> · PNG,
+                        JPG, WEBP, BMP
+                      </p>
+                      <small id="referenceFileName">Nessuna foto selezionata</small>
+                    </div>
+                    <input
+                      type="file"
+                      id="referenceFile"
+                      accept=".png,.jpg,.jpeg,.webp,.bmp"
+                      hidden
+                    />
+                  </div>
+                  <div class="source-image-preview" id="referenceImagePreview" hidden>
+                    <img id="referenceImagePreviewImg" alt="Anteprima foto della persona" />
+                    <small id="referenceImagePreviewName"></small>
+                    <button class="small-button" id="removeReferenceImage" type="button">
+                      Rimuovi foto
+                    </button>
+                  </div>
+                  <small class="helper" id="characterSwapHint" hidden
+                    >Carica il video in cui è presente la persona da sostituire e una foto chiara
+                    della persona da inserire al suo posto: il movimento e la scena seguono il
+                    video, l’aspetto viene dalla foto. Richiede il motore WanGP e un modello con
+                    immagini di riferimento e video di controllo (es. Wan Animate, Viggle-Animate,
+                    SCAIL-2). Usa solo video e foto di cui hai i diritti o il consenso delle persone
+                    ritratte.</small
+                  >
+                  <div class="field" id="queueSourceField" hidden>
+                    <div class="label-line">
+                      <label class="field-label">Video già generato</label
+                      ><strong id="queueSourceName">Nessuna selezione</strong>
+                    </div>
+                    <div class="queue-source-list" id="queueSourceList">
+                      <p class="helper">Nessun video completato disponibile in coda.</p>
+                    </div>
+                    <small class="helper"
+                      >Puoi continuare un video che hai già generato, senza ricaricarlo da
+                      disco.</small
+                    >
+                  </div>
+                </section>
+                <section class="panel">
+                  <div class="panel-title">
+                    <div class="title-icon">◈</div>
+                    <div>
+                      <h2>Modello AI</h2>
+                      <p>Seleziona il modello che vuoi utilizzare.</p>
+                    </div>
+                    <button class="text-button" data-jump="models">Gestisci modelli ↗</button>
+                  </div>
+                  <div id="createModelChoices" class="model-choice-list">
+                    <div class="empty-state">
+                      <h3>Nessun modello rilevato</h3>
+                      <p>
+                        Vai su Modelli e premi “Rileva modelli”. Qui compariranno solo quelli
+                        installati e utilizzabili.
+                      </p>
+                      <button class="secondary-button" data-jump="models">
+                        Rileva / gestisci modelli ↗
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <aside class="right-stack">
+                <section class="panel settings-panel">
+                  <div class="panel-title">
+                    <div class="title-icon">☷</div>
+                    <div>
+                      <h2>Parametri video</h2>
+                      <p>Controlla ogni dettaglio dell'output.</p>
+                    </div>
+                    <span class="step-tag">02 / SETUP</span>
+                  </div>
+                  <div class="field">
+                    <label class="field-label">Preset qualità</label>
+                    <div class="segmented" id="quality">
+                      <button data-value="Veloce">Veloce</button
+                      ><button class="active" data-value="Bilanciato">Bilanciato</button
+                      ><button data-value="Massima qualità">Massima qualità</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="resolution">Risoluzione</label
+                    ><select id="resolution">
+                      <option value="832x480" selected>832 × 480 · 480p 16:9 (consigliato)</option>
+                      <option value="480x832">480 × 832 · 480p 9:16</option>
+                      <option value="832x624">832 × 624 · 480p 4:3</option>
+                      <option value="624x832">624 × 832 · 480p 3:4</option>
+                      <option value="960x544">960 × 544 · 540p 16:9</option>
+                      <option value="544x960">544 × 960 · 540p 9:16</option>
+                      <option value="1280x720">1280 × 720 · 720p 16:9</option>
+                      <option value="720x1280">720 × 1280 · 720p 9:16</option>
+                      <option value="1024x1024">1024 × 1024 · 720p 1:1</option>
+                      <option value="1920x1088">1920 × 1088 · 1080p 16:9</option>
+                      <option value="1088x1920">1088 × 1920 · 1080p 9:16</option>
+                    </select>
+                    <small class="helper"
+                      >Risoluzioni accettate da WanGP. Su GPU con poca VRAM parti da 480p. La
+                      dimensione finale può essere arrotondata a multipli di 32.</small
+                    >
+                  </div>
+
+                  <div class="field">
+                    <div class="label-line">
+                      <label class="field-label" for="duration" id="durationLabel">Durata</label
+                      ><strong id="durationVal">5 secondi</strong>
+                    </div>
+                    <input type="range" id="duration" min="2" max="15" value="5" step="1" />
+                    <div class="range-labels">
+                      <span id="durationMinLabel">2s</span><span id="durationMaxLabel">15s</span>
+                    </div>
+                    <small class="helper" id="durationModelLimit"
+                      >Seleziona un modello per vedere la durata massima supportata.</small
+                    >
+                  </div>
+                  <div class="field" id="sourceOptions" hidden>
+                    <div class="label-line">
+                      <label class="field-label" for="sourceStrength"
+                        >Forza sul video sorgente</label
+                      ><strong id="sourceStrengthVal">0.5</strong>
+                    </div>
+                    <input
+                      type="range"
+                      id="sourceStrength"
+                      min="0"
+                      max="1"
+                      value="0.5"
+                      step="0.05"
+                    />
+                    <div class="range-labels">
+                      <span>Solo il prompt</span><span>Replica il sorgente</span>
+                    </div>
+                    <small class="helper" id="sourceStrengthHint"
+                      >0 = il video viene solo ispirato · 1 = il video sorgente viene seguito alla
+                      lettera.</small
+                    >
+                  </div>
+                  <div class="field" id="continuationOptions" hidden>
+                    <div class="label-line">
+                      <label class="field-label" for="keepFrames">Frame di raccordo</label
+                      ><strong id="keepFramesVal">25</strong>
+                    </div>
+                    <input type="range" id="keepFrames" min="1" max="97" value="25" step="1" />
+                    <div class="range-labels"><span>1</span><span>97</span></div>
+                    <small class="helper"
+                      >Quanti frame finali del video caricato vengono usati come base: il modello
+                      continua da lì.</small
+                    >
+                  </div>
+                  <div class="field" id="characterOptions" hidden>
+                    <label class="check-row"
+                      ><span>Mantieni il personaggio (aspetto e voce)</span
+                      ><input type="checkbox" id="keepCharacter" /><i></i
+                    ></label>
+                    <small class="helper">
+                      La traccia audio del video sorgente diventa la voce del risultato e il modello
+                      segue il video di partenza con forza massima, riutilizzandone i frame. WanGP
+                      non ha un meccanismo di identità basato su immagini di riferimento per questo
+                      modello: l’aspetto resta fedele ma non garantito al 100%.
+                    </small>
+                  </div>
+                  <div class="field" id="audioOptions" hidden>
+                    <label class="check-row"
+                      ><span>Genera audio</span
+                      ><input type="checkbox" id="audioEnabled" checked /><i></i
+                    ></label>
+                    <div class="field">
+                      <div class="label-line">
+                        <label class="field-label" for="audioGuidance">Audio guidance scale</label>
+                        <strong id="audioGuidanceVal">0.0</strong>
+                      </div>
+                      <input type="range" id="audioGuidance" min="0" max="10" value="0" step=".1" />
+                    </div>
+                    <div class="field">
+                      <label class="field-label" for="audioPrompt">Audio prompt</label>
+                      <textarea
+                        id="audioPrompt"
+                        rows="3"
+                        placeholder="Dialoghi, rumori, musica o ambiente…"
+                      ></textarea>
+                    </div>
+                    <label class="check-row"
+                      ><span>Genera parlato/dialoghi</span
+                      ><input type="checkbox" id="generateSpeech" /><i></i
+                    ></label>
+                    <small class="helper">
+                      Disponibile con WanGP sui modelli audio. Se il modello non espone un campo
+                      audio separato, il testo viene aggiunto al prompt principale. La casella
+                      parlato aggiunge un’istruzione; per ottenere battute precise, scrivile nel
+                      prompt.
+                    </small>
+                  </div>
+                  <div class="field">
+                    <div class="label-line">
+                      <label class="field-label" for="fps">Frame rate</label>
+                    </div>
+                    <div class="segmented compact" id="fps">
+                      <button data-value="16">16 FPS</button
+                      ><button class="active" data-value="24">24 FPS</button
+                      ><button data-value="30">30 FPS</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="label-line">
+                      <label class="field-label" for="steps">Inference steps</label
+                      ><strong id="stepsVal">30</strong>
+                    </div>
+                    <input type="range" id="steps" min="1" max="60" value="30" step="1" />
+                    <div class="range-labels"><span>Più veloce</span><span>Più dettagli</span></div>
+                  </div>
+                  <div class="field">
+                    <div class="label-line">
+                      <label class="field-label" for="guidance">Guidance scale</label
+                      ><strong id="guidanceVal">5.0</strong>
+                    </div>
+                    <input type="range" id="guidance" min="0" max="12" value="5" step=".5" />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="seed">Seed</label>
+                    <div class="input-with-action">
+                      <input id="seed" type="number" value="-1" /><button
+                        id="randomSeed"
+                        title="Genera seed casuale"
+                      >
+                        ⟳
+                      </button>
+                    </div>
+                    <small class="helper"
+                      >-1 = casuale · riusa un seed per risultati riproducibili</small
+                    >
+                  </div>
+                  <details class="advanced">
+                    <summary>
+                      <span>⚙</span> Opzioni avanzate e post-processing
+                      <span class="chevron">⌄</span>
+                    </summary>
+                    <div class="advanced-content">
+                      <div id="wanAdvancedOptions">
+                        <div class="field">
+                          <div class="label-line">
+                            <label class="field-label" for="videoStgScale">Video STG scale</label>
+                            <strong id="videoStgScaleVal">0.0</strong>
+                          </div>
+                          <input
+                            type="range"
+                            id="videoStgScale"
+                            min="0"
+                            max="10"
+                            value="0"
+                            step=".1"
+                          />
+                        </div>
+                        <div class="field">
+                          <div class="label-line">
+                            <label class="field-label" for="modalityGuidance"
+                              >Modality guidance scale</label
+                            >
+                            <strong id="modalityGuidanceVal">1.0</strong>
+                          </div>
+                          <input
+                            type="range"
+                            id="modalityGuidance"
+                            min="0"
+                            max="20"
+                            value="1"
+                            step=".1"
+                          />
+                        </div>
+                        <div class="field">
+                          <div class="label-line">
+                            <label class="field-label" for="guidanceRescale"
+                              >Guidance rescale</label
+                            >
+                            <strong id="guidanceRescaleVal">0.00</strong>
+                          </div>
+                          <input
+                            type="range"
+                            id="guidanceRescale"
+                            min="0"
+                            max="1"
+                            value="0"
+                            step=".01"
+                          />
+                        </div>
+                        <div class="field">
+                          <label class="field-label" for="sampler">Sampler</label>
+                          <select id="sampler">
+                            <option value="">Predefinito del modello</option>
+                            <option value="euler">Euler</option>
+                            <option value="euler_a">Euler ancestral</option>
+                            <option value="dpm++">DPM++</option>
+                            <option value="uni_pc">UniPC</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="field">
+                        <label class="check-row"
+                          ><span>Applica post-processing FFmpeg</span
+                          ><input type="checkbox" id="applyPostprocessing" /><i></i
+                        ></label>
+                        <small class="helper">
+                          Richiede FFmpeg. L’upscaling è un ridimensionamento Lanczos (non AI);
+                          l’interpolazione usa il filtro motion-compensated di FFmpeg.
+                        </small>
+                      </div>
+                      <div id="postprocessingOptions" hidden>
+                        <div class="field">
+                          <label class="field-label" for="upscale">Upscaling risoluzione</label>
+                          <select id="upscale">
+                            <option value="none">Disattivato</option>
+                            <option value="2x">2× Lanczos</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label class="field-label" for="interpolation"
+                            >Interpolazione frame</label
+                          >
+                          <select id="interpolation">
+                            <option value="none">Disattivata</option>
+                            <option value="2x">Raddoppia FPS</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label class="field-label" for="codec">Codec</label>
+                          <select id="codec">
+                            <option value="h264">H.264 / MP4</option>
+                            <option value="h265">H.265 / MP4</option>
+                            <option value="vp9">VP9 / WebM</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <div class="label-line">
+                            <label class="field-label" for="encodeQuality">Qualità (CRF)</label>
+                            <strong id="encodeQualityVal">23</strong>
+                          </div>
+                          <input
+                            type="range"
+                            id="encodeQuality"
+                            min="0"
+                            max="51"
+                            value="23"
+                            step="1"
+                          />
+                          <div class="range-labels">
+                            <span>Qualità maggiore</span><span>File più leggero</span>
+                          </div>
+                        </div>
+                        <div class="field">
+                          <div class="label-line">
+                            <label class="field-label" for="bitrate">Bitrate video (Mbps)</label>
+                            <strong id="bitrateVal">8</strong>
+                          </div>
+                          <input type="range" id="bitrate" min="1" max="50" value="8" step="1" />
+                        </div>
+                      </div>
+                      <div id="technicalDetails" class="technical-details"></div>
+                      <small class="helper">
+                        Parametri effettivi inviati al motore selezionato. La risoluzione finale può
+                        essere adattata ai vincoli del modello e, in image-to-video, al formato
+                        dell’immagine sorgente.
+                      </small>
+                    </div>
+                  </details>
+                </section>
+                <div class="generate-wrap">
+                  <button id="generateBtn" class="generate-button">
+                    <span>✦</span> Genera video <span class="button-arrow">↗</span>
+                  </button>
+                  <div class="generate-note">
+                    <span>◈</span> Il tempo dipende dal modello e dalla GPU locale.
+                  </div>
+                </div>
+                <section class="panel mini-status">
+                  <div class="mini-status-icon">⌁</div>
+                  <div>
+                    <b>Motore di generazione</b>
+                    <p id="backendHint">WanGP · adapter Python API</p>
+                  </div>
+                  <button class="icon-button" data-jump="settings">↗</button>
+                </section>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view" id="view-queue">
+            <div class="queue-brand-header">
+              <div class="queue-live-badge">
+                <span class="queue-live-dot"></span
+                ><span id="queueLiveLabel">Coda aggiornata automaticamente</span>
+              </div>
+            </div>
+            <section class="queue-hero panel" id="queueHero" aria-live="polite">
+              <div class="queue-hero-preview">
+                <div class="preview-orbit"></div>
+                <div class="preview-film" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <span class="preview-caption">STUDIO VIDEO</span>
+              </div>
+              <div class="queue-hero-content">
+                <div class="queue-kicker">CODA VIDEO</div>
+                <h2>La tua timeline comincia qui</h2>
+                <p>
+                  Avvia una generazione video: qui trovi lo stato, i parametri e i file completati.
+                </p>
+                <button class="primary-button" data-jump="create">✦ Crea un video</button>
+              </div>
+            </section>
+            <div class="queue-toolbar">
+              <div class="queue-controls-left">
+                <div class="queue-filters" role="group" aria-label="Filtra lavori">
+                  <button class="queue-filter active" data-filter="all">
+                    Tutti <i id="filterAllCount">0</i>
+                  </button>
+                  <button class="queue-filter" data-filter="active">
+                    Attivi <i id="filterActiveCount">0</i>
+                  </button>
+                  <button class="queue-filter" data-filter="completed">
+                    Completati <i id="filterCompletedCount">0</i>
+                  </button>
+                  <button class="queue-filter" data-filter="errors">
+                    Errori <i id="filterErrorCount">0</i>
+                  </button>
+                </div>
+                <label class="queue-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    id="queueSearch"
+                    type="search"
+                    placeholder="Cerca un video o prompt"
+                    aria-label="Cerca in coda"
+                /></label>
+              </div>
+              <div class="queue-controls-right">
+                <button class="secondary-button queue-action" id="pauseAllJobs">
+                  Ⅱ <span>Metti in pausa</span>
+                </button>
+                <button class="secondary-button queue-action" id="clearJobs">
+                  ⌫ <span>Svuota completati</span>
+                </button>
+              </div>
+            </div>
+            <div class="queue-results-heading">
+              <div>
+                <h2 id="jobsSummary">Lavori video</h2>
+                <p>Generazioni recenti e video completati</p>
+              </div>
+              <button
+                class="icon-button"
+                id="refreshJobs"
+                title="Aggiorna coda"
+                aria-label="Aggiorna coda"
+              >
+                ⟳
+              </button>
+            </div>
+            <div id="jobsGrid" class="jobs-grid">
+              <div class="empty-state">
+                <div class="empty-icon">▧</div>
+                <h3>Nessun video in coda</h3>
+                <p>Avvia una generazione per seguire qui i progressi del render.</p>
+                <button class="secondary-button" data-jump="create">Crea il primo video ↗</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-models">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow">WORKSPACE / MODEL HUB</div>
+                <h1>Model <em>hub.</em></h1>
+                <p>
+                  Cerca modelli online, salvali nel catalogo e scarica solo quelli che vuoi usare.
+                </p>
+              </div>
+            </div>
+            <div class="notice model-notice" id="modelNotice">
+              <span>ⓘ</span>
+              <div>
+                <b>Catalogo modelli online</b>
+                <p>
+                  La ricerca online mostra i modelli video compatibili con Diffusers. Il catalogo
+                  viene salvato in locale; i pesi si scaricano soltanto quando scegli “Scarica
+                  modello”. I file possono occupare molti GB e alcuni modelli richiedono accesso a
+                  Hugging Face.
+                </p>
+              </div>
+              <button
+                class="model-notice-close"
+                id="closeModelNotice"
+                type="button"
+                aria-label="Chiudi avviso"
+                title="Chiudi avviso"
+              >
+                ×
+              </button>
+            </div>
+            <div class="model-hub-toolbar">
+              <div>
+                <b>Modelli video</b>
+                <p id="modelDetectMessage">
+                  Cerca online i modelli compatibili con il motore selezionato.
+                </p>
+              </div>
+              <button class="primary-button" id="detectModels">⌕ Cerca modelli online</button>
+            </div>
+            <div
+              class="hardware-recommendation"
+              id="hardwareRecommendation"
+              role="status"
+              aria-live="polite"
+            >
+              Rilevamento GPU e RAM per stimare i requisiti dei modelli…
+            </div>
+            <div class="model-list-toolbar">
+              <div class="model-filters" role="group" aria-label="Filtra modelli">
+                <button class="model-filter active" type="button" data-model-filter="all">
+                  Tutti <i id="modelFilterAllCount">0</i>
+                </button>
+                <button class="model-filter" type="button" data-model-filter="installed">
+                  Installati <i id="modelFilterInstalledCount">0</i>
+                </button>
+                <button class="model-filter" type="button" data-model-filter="not-installed">
+                  Non installati <i id="modelFilterNotInstalledCount">0</i>
+                </button>
+                <button class="model-filter" type="button" data-model-filter="recommended">
+                  Raccomandati <i id="modelFilterRecommendedCount">0</i>
+                </button>
+                <button class="model-filter" type="button" data-model-filter="compatible">
+                  Compatibili <i id="modelFilterCompatibleCount">0</i>
+                </button>
+                <button class="model-filter" type="button" data-model-filter="borderline">
+                  Al limite <i id="modelFilterBorderlineCount">0</i>
+                </button>
+              </div>
+              <label class="queue-search model-search"
+                ><span aria-hidden="true">⌕</span
+                ><input
+                  id="modelSearch"
+                  type="search"
+                  placeholder="Cerca un modello"
+                  aria-label="Cerca modelli"
+              /></label>
+            </div>
+            <div id="installedModels" class="model-hub-grid">
+              <div class="empty-state">
+                <h3>Catalogo non ancora letto</h3>
+                <p>Premi “Cerca modelli online” per caricare il catalogo.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-settings">
+            <div class="page-heading settings-heading">
+              <div>
+                <h1>Impostazioni</h1>
+                <p>Aspetto, sistema e preferenze.</p>
+              </div>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-column">
+                <section class="panel appearance-panel">
+                  <div class="settings-panel-title"><h2>Aspetto</h2></div>
+                  <label class="field-label">Colore principale</label>
+                  <div class="accent-options" role="group" aria-label="Colore principale">
+                    <button
+                      class="accent-swatch selected"
+                      type="button"
+                      data-accent="#b45cff"
+                      aria-label="Viola"
+                      title="Viola"
+                    ></button>
+                    <button
+                      class="accent-swatch"
+                      type="button"
+                      data-accent="#438cf5"
+                      aria-label="Blu"
+                      title="Blu"
+                    ></button>
+                    <button
+                      class="accent-swatch"
+                      type="button"
+                      data-accent="#43b7ed"
+                      aria-label="Azzurro"
+                      title="Azzurro"
+                    ></button>
+                    <button
+                      class="accent-swatch"
+                      type="button"
+                      data-accent="#38d9a9"
+                      aria-label="Verde"
+                      title="Verde"
+                    ></button>
+                    <button
+                      class="accent-swatch"
+                      type="button"
+                      data-accent="#f2ae42"
+                      aria-label="Arancione"
+                      title="Arancione"
+                    ></button>
+                    <button
+                      class="accent-swatch"
+                      type="button"
+                      data-accent="#ed4b70"
+                      aria-label="Rosa"
+                      title="Rosa"
+                    ></button>
+                    <button
+                      class="accent-swatch"
+                      type="button"
+                      data-accent="#ff8c42"
+                      aria-label="Corallo"
+                      title="Corallo"
+                    ></button>
+                    <button
+                      class="accent-swatch"
+                      type="button"
+                      data-accent="#16b8a6"
+                      aria-label="Turchese"
+                      title="Turchese"
+                    ></button>
+                    <button
+                      class="accent-swatch"
+                      type="button"
+                      data-accent="#ffc145"
+                      aria-label="Oro"
+                      title="Oro"
+                    ></button>
+                    <label class="custom-accent-control" for="customAccent"
+                      ><span>Personalizzato</span
+                      ><input
+                        id="customAccent"
+                        type="color"
+                        value="#b45cff"
+                        aria-label="Scegli un colore personalizzato"
+                    /></label>
+                    <output id="accentValue" class="accent-value" for="customAccent"
+                      >#b45cff</output
+                    >
+                  </div>
+
+                  <div class="ui-theme-row">
+                    <label class="field-label">Interfaccia utente</label>
+                    <div class="segmented" id="uiTheme">
+                      <button data-value="orb" class="active">Orb (nuova)</button>
+                      <button data-value="deprecated">Deprecata (originale)</button>
+                    </div>
+                    <small class="helper"
+                      >Scegli l'aspetto dell'interfaccia. La versione deprecata mantiene la
+                      struttura originale con sidebar laterale.</small
+                    >
+                  </div>
+
+                  <div class="settings-panel-title appearance-subtitle">
+                    <h2>Preferenze interfaccia</h2>
+                  </div>
+                  <div class="appearance-options">
+                    <label class="appearance-option" for="appearanceTheme">
+                      <span><b>Tema</b><small>Scuro o chiaro</small></span>
+                      <select id="appearanceTheme" data-appearance-setting="theme">
+                        <option value="dark">Scuro</option>
+                        <option value="light">Chiaro</option>
+                      </select>
+                    </label>
+                    <label class="appearance-option" for="appearanceContrast">
+                      <span><b>Contrasto alto</b><small>Testi e bordi più nitidi</small></span>
+                      <input
+                        id="appearanceContrast"
+                        class="appearance-switch"
+                        type="checkbox"
+                        data-appearance-setting="contrast"
+                      />
+                      <i class="toggle"></i>
+                    </label>
+                    <label class="appearance-option" for="appearanceTextSize">
+                      <span><b>Testo grande</b><small>Ingrandisce l'interfaccia</small></span>
+                      <select id="appearanceTextSize" data-appearance-setting="textSize">
+                        <option value="normal">Normale</option>
+                        <option value="large">Grande</option>
+                      </select>
+                    </label>
+                    <label class="appearance-option" for="appearanceLanguage">
+                      <span><b>Lingua</b><small>Lingua dell'interfaccia</small></span>
+                      <select id="appearanceLanguage" data-appearance-setting="language">
+                        <option value="it">Italiano</option>
+                        <option value="en">English</option>
+                      </select>
+                    </label>
+                    <label class="appearance-option" for="appearanceAnimations">
+                      <span
+                        ><b>Animazioni</b><small>Disattivale se il computer è lento</small></span
+                      >
+                      <input
+                        id="appearanceAnimations"
+                        class="appearance-switch"
+                        type="checkbox"
+                        data-appearance-setting="animations"
+                      />
+                      <i class="toggle"></i>
+                    </label>
+                    <label class="appearance-option" for="appearanceBackground">
+                      <span
+                        ><b>Sfondo</b><small>Reattivo durante la generazione o statico</small></span
+                      >
+                      <select id="appearanceBackground" data-appearance-setting="background">
+                        <option value="reactive">Reattivo al rendering</option>
+                        <option value="static">Statico</option>
+                        <option value="off">Disattivato</option>
+                      </select>
+                    </label>
+                    <label class="appearance-option" for="appearanceGlass">
+                      <span
+                        ><b>Vetro smerigliato</b
+                        ><small>Pannelli e barra inferiore sfumati</small></span
+                      >
+                      <input
+                        id="appearanceGlass"
+                        class="appearance-switch"
+                        type="checkbox"
+                        data-appearance-setting="glass"
+                      />
+                      <i class="toggle"></i>
+                    </label>
+                    <label class="appearance-option" for="appearanceModelArt">
+                      <span
+                        ><b>Copertine modelli</b
+                        ><small>Mostra le miniature dei modelli AI</small></span
+                      >
+                      <input
+                        id="appearanceModelArt"
+                        class="appearance-switch"
+                        type="checkbox"
+                        data-appearance-setting="modelArt"
+                      />
+                      <i class="toggle"></i>
+                    </label>
+                  </div>
+                </section>
+                <details class="panel appearance-advanced">
+                  <summary>Aspetto avanzato <span class="chevron">⌄</span></summary>
+                  <div class="appearance-advanced-content">
+                    <p class="helper">
+                      Scegli dove applicare i gradienti e il vetro smerigliato. Le preferenze
+                      vengono salvate in questo browser.
+                    </p>
+                    <fieldset class="appearance-placement">
+                      <legend>Dove mettere i gradienti</legend>
+                      <label
+                        ><input type="checkbox" data-gradient-setting="cards" checked />
+                        Schede</label
+                      >
+                      <label
+                        ><input type="checkbox" data-gradient-setting="buttons" checked />
+                        Pulsanti</label
+                      >
+                      <label
+                        ><input type="checkbox" data-gradient-setting="sidebar" checked /> Barra
+                        laterale</label
+                      >
+                      <label
+                        ><input type="checkbox" data-gradient-setting="header" />
+                        Intestazione</label
+                      >
+                      <label><input type="checkbox" data-gradient-setting="fields" /> Campi</label>
+                      <label><input type="checkbox" data-gradient-setting="menus" /> Menu</label>
+                      <label
+                        ><input type="checkbox" data-gradient-setting="progress" /> Barre di
+                        avanzamento</label
+                      >
+                      <label
+                        ><input type="checkbox" data-gradient-setting="background" /> Sfondo</label
+                      >
+                    </fieldset>
+                    <fieldset class="appearance-placement">
+                      <legend>Dove mettere il vetro</legend>
+                      <label
+                        ><input type="checkbox" data-glass-setting="sidebar" /> Barra
+                        laterale</label
+                      >
+                      <label
+                        ><input type="checkbox" data-glass-setting="cards" checked /> Schede</label
+                      >
+                      <label><input type="checkbox" data-glass-setting="fields" /> Campi</label>
+                      <label><input type="checkbox" data-glass-setting="buttons" /> Pulsanti</label>
+                      <label><input type="checkbox" data-glass-setting="menus" /> Menu</label>
+                    </fieldset>
+                    <label class="appearance-range" for="gradientIntensity">
+                      <span
+                        ><b>Intensità dei gradienti</b
+                        ><output id="gradientIntensityValue">55%</output></span
+                      >
+                      <small>Quanto sono marcati i colori</small>
+                      <input id="gradientIntensity" type="range" min="0" max="100" value="55" />
+                    </label>
+                    <label class="appearance-range" for="gradientAngle">
+                      <span
+                        ><b>Inclinazione dei gradienti</b
+                        ><output id="gradientAngleValue">145°</output></span
+                      >
+                      <small>Dove va il colore principale</small>
+                      <input id="gradientAngle" type="range" min="0" max="360" value="145" />
+                    </label>
+                    <label class="appearance-range" for="reactiveBrightness">
+                      <span
+                        ><b>Bagliore durante il rendering</b
+                        ><output id="reactiveBrightnessValue">55%</output></span
+                      >
+                      <small>Intensità dello sfondo durante una generazione</small>
+                      <input id="reactiveBrightness" type="range" min="0" max="100" value="55" />
+                    </label>
+                    <label class="appearance-option" for="glassEverywhere">
+                      <span
+                        ><b>Vetro smerigliato ovunque</b
+                        ><small>Applica l'effetto a tutti i pannelli compatibili</small></span
+                      >
+                      <input
+                        id="glassEverywhere"
+                        class="appearance-switch"
+                        type="checkbox"
+                        data-appearance-setting="glassEverywhere"
+                      />
+                      <i class="toggle"></i>
+                    </label>
+                    <button
+                      class="secondary-button appearance-reset"
+                      id="resetAppearance"
+                      type="button"
+                    >
+                      Ripristina aspetto predefinito
+                    </button>
+                  </div>
+                </details>
+                <section class="panel sound-panel">
+                  <div class="settings-panel-title"><h2>Suoni</h2></div>
+                  <label class="appearance-range" for="soundVolume">
+                    <span><b>Volume dei suoni</b><output id="soundVolumeValue">40%</output></span>
+                    <small>Regola i segnali dell'interfaccia</small>
+                    <input id="soundVolume" type="range" min="0" max="100" value="40" />
+                  </label>
+                  <div class="sound-event-list">
+                    <div class="sound-event">
+                      <span><b>Click</b><small>Quando premi un pulsante</small></span>
+                      <label class="sound-switch" aria-label="Suono click">
+                        <input type="checkbox" data-sound-setting="click" checked />
+                        <i class="toggle"></i>
+                      </label>
+                      <button
+                        class="sound-test"
+                        type="button"
+                        data-sound-test="click"
+                        aria-label="Prova suono click"
+                      >
+                        ◖))
+                      </button>
+                    </div>
+                    <div class="sound-event">
+                      <span><b>Interruttori</b><small>Quando cambi un'impostazione</small></span>
+                      <label class="sound-switch" aria-label="Suono interruttori">
+                        <input type="checkbox" data-sound-setting="switch" checked />
+                        <i class="toggle"></i>
+                      </label>
+                      <button
+                        class="sound-test"
+                        type="button"
+                        data-sound-test="switch"
+                        aria-label="Prova suono interruttori"
+                      >
+                        ◖))
+                      </button>
+                    </div>
+                    <div class="sound-event">
+                      <span
+                        ><b>Cambio sezione</b
+                        ><small>Quando passi da una sezione all'altra</small></span
+                      >
+                      <label class="sound-switch" aria-label="Suono navigazione">
+                        <input type="checkbox" data-sound-setting="navigation" checked />
+                        <i class="toggle"></i>
+                      </label>
+                      <button
+                        class="sound-test"
+                        type="button"
+                        data-sound-test="navigation"
+                        aria-label="Prova suono navigazione"
+                      >
+                        ◖))
+                      </button>
+                    </div>
+                    <div class="sound-event">
+                      <span
+                        ><b>File caricati</b><small>Quando selezioni un file sorgente</small></span
+                      >
+                      <label class="sound-switch" aria-label="Suono file caricati">
+                        <input type="checkbox" data-sound-setting="upload" checked />
+                        <i class="toggle"></i>
+                      </label>
+                      <button
+                        class="sound-test"
+                        type="button"
+                        data-sound-test="upload"
+                        aria-label="Prova suono file caricati"
+                      >
+                        ◖))
+                      </button>
+                    </div>
+                    <div class="sound-event">
+                      <span
+                        ><b>Modello selezionato</b><small>Quando scegli un modello AI</small></span
+                      >
+                      <label class="sound-switch" aria-label="Suono selezione modello">
+                        <input type="checkbox" data-sound-setting="model" checked />
+                        <i class="toggle"></i>
+                      </label>
+                      <button
+                        class="sound-test"
+                        type="button"
+                        data-sound-test="model"
+                        aria-label="Prova suono modello"
+                      >
+                        ◖))
+                      </button>
+                    </div>
+                    <div class="sound-event">
+                      <span><b>Lavoro avviato</b><small>Quando inizia una generazione</small></span>
+                      <label class="sound-switch" aria-label="Suono lavoro avviato">
+                        <input type="checkbox" data-sound-setting="jobStarted" checked />
+                        <i class="toggle"></i>
+                      </label>
+                      <button
+                        class="sound-test"
+                        type="button"
+                        data-sound-test="jobStarted"
+                        aria-label="Prova suono lavoro avviato"
+                      >
+                        ◖))
+                      </button>
+                    </div>
+                    <div class="sound-event">
+                      <span><b>Lavoro finito</b><small>Quando il video è pronto</small></span>
+                      <label class="sound-switch" aria-label="Suono lavoro finito">
+                        <input type="checkbox" data-sound-setting="jobCompleted" checked />
+                        <i class="toggle"></i>
+                      </label>
+                      <button
+                        class="sound-test"
+                        type="button"
+                        data-sound-test="jobCompleted"
+                        aria-label="Prova suono lavoro finito"
+                      >
+                        ◖))
+                      </button>
+                    </div>
+                    <div class="sound-event">
+                      <span><b>Errore</b><small>Quando una generazione non riesce</small></span>
+                      <label class="sound-switch" aria-label="Suono errore">
+                        <input type="checkbox" data-sound-setting="error" checked />
+                        <i class="toggle"></i>
+                      </label>
+                      <button
+                        class="sound-test"
+                        type="button"
+                        data-sound-test="error"
+                        aria-label="Prova suono errore"
+                      >
+                        ◖))
+                      </button>
+                    </div>
+                  </div>
+                </section>
+                <section class="panel preferences-panel">
+                  <div class="settings-panel-title"><h2>Preferenze</h2></div>
+                  <div class="preference-row">
+                    <div>
+                      <label for="defaultSeed">Seed predefinito</label>
+                      <p>Il seed usato per le nuove generazioni video.</p>
+                    </div>
+                    <input
+                      id="defaultSeed"
+                      class="preference-number"
+                      type="number"
+                      value="0"
+                      aria-label="Seed predefinito"
+                    />
+                  </div>
+                  <label class="preference-row toggle-row" for="soundEnabled">
+                    <span
+                      ><b>Suono al termine</b>
+                      <p>Un breve segnale quando il video è pronto.</p></span
+                    >
+                    <input type="checkbox" id="soundEnabled" checked /><i class="toggle"></i>
+                  </label>
+                  <label class="preference-row toggle-row" for="notificationsEnabled">
+                    <span
+                      ><b>Notifiche</b>
+                      <p>
+                        Un avviso quando il video è pronto e la finestra è in secondo piano.
+                      </p></span
+                    >
+                    <input type="checkbox" id="notificationsEnabled" /><i class="toggle"></i>
+                  </label>
+                </section>
+                <section class="panel shortcuts-panel">
+                  <div class="settings-panel-title"><h2>Scorciatoie</h2></div>
+                  <div class="shortcut-row">
+                    <kbd>Ctrl + Invio</kbd><span>Avvia la generazione video</span>
+                  </div>
+                  <div class="shortcut-row"><kbd>Alt + 1…4</kbd><span>Cambia sezione</span></div>
+                </section>
+                <section class="panel connection-panel" data-wan-only>
+                  <div class="settings-panel-title"><h2>Connessione</h2></div>
+                  <div class="field connection-field">
+                    <label class="field-label" for="wanUrl">Indirizzo del backend</label>
+                    <div class="connection-row">
+                      <input
+                        id="wanUrl"
+                        value="http://127.0.0.1:7860"
+                        placeholder="http://127.0.0.1:7860"
+                      /><button class="secondary-button" id="checkWan">
+                        Verifica installazione
+                      </button>
+                    </div>
+                    <small class="helper"
+                      >L'indirizzo è informativo. Inserisci solo la cartella WanGP: verrà eseguita
+                      con il Python di sistema configurato per BlackBone, che deve contenere PyTorch
+                      e le dipendenze WanGP.</small
+                    ><span class="save-message" id="wanCheckMessage"></span>
+                  </div>
+                </section>
+              </div>
+              <div class="settings-column">
+                <section class="panel system-panel">
+                  <div class="settings-panel-title">
+                    <h2>Sistema</h2>
+                    <div class="system-panel-actions" data-wan-only>
+                      <button class="secondary-button" id="autoDetectWan" type="button">
+                        ⌕ Rileva WanGP</button
+                      ><button
+                        class="icon-button"
+                        id="refreshSystem"
+                        title="Verifica WanGP configurata"
+                        aria-label="Verifica WanGP configurata"
+                      >
+                        ⟳
+                      </button>
+                    </div>
+                  </div>
+                  <div class="system-warning" id="systemWarning">
+                    <span>ⓘ</span>
+                    <p>Lo stato del motore verrà verificato in base alla configurazione locale.</p>
+                  </div>
+                  <div class="system-detail">
+                    <span>Dispositivo</span
+                    ><b id="settingsGpuTelemetry">In attesa di una generazione</b>
+                  </div>
+                  <div class="system-detail" data-wan-only>
+                    <span>WanGP</span><b id="settingsWanStatus">Non verificato</b>
+                  </div>
+                  <div class="system-detail" data-wan-only>
+                    <span>Python condiviso BlackBone/WanGP</span
+                    ><b id="settingsPythonStatus">Non configurato</b>
+                  </div>
+                  <div class="system-detail" data-wan-only>
+                    <span>Modelli installati</span><b id="settingsModelCount">Non rilevati</b>
+                  </div>
+                  <div class="system-detail">
+                    <span>Motore</span><b id="settingsEngineStatus">WanGP</b>
+                  </div>
+                  <div class="system-detail">
+                    <span>Cartella risultati</span
+                    ><b class="system-path" id="settingsOutputPath" title="">…</b>
+                  </div>
+                  <div class="field global-output-field">
+                    <label class="field-label" for="outputDir">Cartella output</label
+                    ><input
+                      id="outputDir"
+                      placeholder="Percorso configurato dal server"
+                      title=""
+                    /><small class="helper"
+                      >Impostazione globale: vale per entrambi i motori, WanGP e Standalone.</small
+                    >
+                  </div>
+                  <details class="panel advanced-settings">
+                    <summary>Configurazione avanzata <span class="chevron">⌄</span></summary>
+                    <div class="advanced-settings-content">
+                      <div class="field">
+                        <label class="field-label" for="engine">Motore</label
+                        ><select id="engine">
+                          <option value="wan2gp">WanGP (adapter Python API)</option>
+                          <option value="standalone">Standalone (Diffusers)</option>
+                        </select>
+                      </div>
+                      <div class="notice" data-standalone-only>
+                        <span>ⓘ</span>
+                        <div>
+                          <b>Runtime Standalone</b>
+                          <p id="standaloneRuntimeMessage">
+                            Configura una sola volta l’ambiente locale PyTorch e Diffusers. I pesi
+                            dei modelli non vengono scaricati durante questa operazione.
+                          </p>
+                          <button class="secondary-button" id="setupStandalone" type="button">
+                            Configura runtime Standalone
+                          </button>
+                        </div>
+                      </div>
+                      <div class="field" data-wan-only>
+                        <label class="field-label" for="wanRoot">Cartella installazione WanGP</label
+                        ><input id="wanRoot" placeholder="Es. C:\WanGP oppure D:\AI\WanGP" /><small
+                          class="helper"
+                          >La cartella che contiene wgp.py (o gradio_server.py). BlackBone esegue
+                          WanGP con il Python di sistema configurato per BlackBone.</small
+                        >
+                      </div>
+                      <div class="field" data-wan-only>
+                        <label class="field-label" for="wanModelType"
+                          >ID tecnico modello WanGP</label
+                        ><input id="wanModelType" placeholder="ltx2_22B_distilled_1_1" /><small
+                          class="helper"
+                          >L'ID selezionato viene aggiornato quando scegli un modello
+                          rilevato.</small
+                        >
+                      </div>
+                      <div class="field">
+                        <label class="field-label" for="defaultModel">Modello predefinito</label
+                        ><select id="defaultModel" disabled>
+                          <option value="" selected disabled>Nessun modello installato</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label class="field-label" for="maxConcurrent">Lavori concorrenti</label
+                        ><select id="maxConcurrent">
+                          <option value="1">1 · Consigliato</option>
+                          <option value="2">2 · Se hai VRAM sufficiente</option>
+                          <option value="3">3 · Sperimentale</option>
+                        </select>
+                        <small class="helper"
+                          >Il server esegue un solo lavoro alla volta per evitare conflitti di
+                          memoria sulla GPU.</small
+                        >
+                      </div>
+                      <div class="field">
+                        <label class="field-label" for="discordApplicationId"
+                          >Discord Rich Presence · Application ID</label
+                        ><input
+                          id="discordApplicationId"
+                          inputmode="numeric"
+                          autocomplete="off"
+                          maxlength="20"
+                          placeholder="ID applicazione Discord"
+                        /><small class="helper">
+                          Crea o copia l’ID da
+                          <a
+                            href="https://discord.com/developers/applications"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Discord Developer Portal</a
+                          >. Discord Desktop deve essere aperto. Verranno condivisi solo attività e
+                          percentuale, mai prompt o file.
+                        </small>
+                        <small class="helper" id="discordPresenceStatus" aria-live="polite"
+                          >Richiede un Discord Application ID.</small
+                        >
+                      </div>
+                      <div class="field-actions">
+                        <button class="primary-button" id="saveSettings">
+                          Salva configurazione</button
+                        ><button class="secondary-button" id="resetSettings" type="button">
+                          Ripristina default</button
+                        ><span class="save-message" id="saveMessage"></span>
+                      </div>
+                    </div>
+                  </details>
+                </section>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <dialog
+      class="confirm-dialog"
+      id="updateDialog"
+      aria-labelledby="updateDialogTitle"
+      aria-describedby="updateDialogMessage"
+    >
+      <form method="dialog">
+        <div class="confirm-dialog-icon" aria-hidden="true">🔄</div>
+        <h2 id="updateDialogTitle">Aggiornamento disponibile</h2>
+        <p id="updateDialogMessage">
+          È disponibile la versione <span id="updateDialogVersion"></span>. Vuoi aggiornare ora?
+        </p>
+        <div class="confirm-dialog-actions">
+          <button class="secondary-button" value="cancel">Annulla</button>
+          <button class="confirm-delete-button" value="update">Aggiorna</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      class="confirm-dialog"
+      id="deleteConfirmDialog"
+      aria-labelledby="deleteConfirmTitle"
+      aria-describedby="deleteConfirmMessage"
+    >
+      <form method="dialog">
+        <div class="confirm-dialog-icon" aria-hidden="true">×</div>
+        <h2 id="deleteConfirmTitle">Eliminare il video?</h2>
+        <p id="deleteConfirmMessage"></p>
+        <div class="confirm-dialog-actions">
+          <button class="secondary-button" value="cancel">Annulla</button>
+          <button class="confirm-delete-button" value="delete">Elimina definitivamente</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="{{ url_for('static', filename='app.js', v='26') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,93 @@
+# ==========================================
+# Python & Ambienti Virtuali
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Ambienti virtuali (incluso il tuo .build-venv)
+.venv/
+venv/
+env/
+ENV/
+.build-venv/
+
+# ==========================================
+# Build & Distribuzione (PyInstaller / Standalone)
+# ==========================================
+build/
+dist/
+release/
+*.egg-info/
+.eggs/
+*.manifest
+# Nota: il file "BlackBone Video AI.spec" va solitamente mantenuto su Git
+# per permettere ad altri di ricostruire l'eseguibile.
+
+# ==========================================
+# Node.js
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+
+# ==========================================
+# Dati utente, Input/Output e Cache AI
+# ==========================================
+**/inputs/**
+!**/inputs/.gitkeep
+
+**/outputs/**
+!**/outputs/.gitkeep
+
+**/*.mp4
+**/*.mov
+**/*.avi
+**/*.mkv
+
+# Eventuali modelli scaricati in locale o file pesanti
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# ==========================================
+# Configurazioni locali e Segreti
+# ==========================================
+.env
+.env.*
+# Decommenta la riga sotto se config.json contiene API key o percorsi locali personali:
+# config.json
+
+# ==========================================
+# Log, Test & Cache varie
+# ==========================================
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ==========================================
+# File di sistema e IDE
+# ==========================================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo

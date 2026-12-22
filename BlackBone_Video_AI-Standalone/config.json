@@ -1,0 +1,16 @@
+{
+  "app_name": "BlackBone Video AI",
+  "engine": "wan2gp",
+  "wan2gp_url": "http://127.0.0.1:7860",
+  "wan_root": "E:\\Wan2GP",
+  "wan_python": "E:\\Wan2GP\\env_venv\\Scripts\\python.exe",
+  "wan_model_type": "ltx2_22B_distilled_1_1",
+  "default_model": "LTX-2 2.3 Distilled 1.1 22B",
+  "prompt": "",
+  "negative_prompt": "",
+  "output_dir": "C:\\Users\\Giovanni\\Documents\\BlackboneAi\\BlackBone_Video_AI-Standalone\\blackbone_video_ai\\outputs",
+  "max_concurrent": 1,
+  "theme_accent": "#8b5cf6",
+  "ui_theme": "orb",
+  "discord_application_id": "1569417004979327156"
+}
