@@ -1,8 +1,0 @@
-Blackbone Vocals - motore RVC interno
-=====================================
-synth.py segue l'architettura del progetto RVC (RVC-Project, MIT License,
-https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) per poter caricare i modelli .pth.
-rmvpe/ deriva da DiffSinger (openvpi/DiffSinger, Apache License 2.0), a sua volta basato su RMVPE/RVC (MIT).
-I modelli di supporto (rmvpe.pt, contentvec) NON sono inclusi: vengono scaricati dall'utente al primo uso
-da Hugging Face (lj1995/VoiceConversionWebUI, lengyue233/content-vec-best) secondo le loro licenze.
-I modelli di voce (.pth) restano dei rispettivi autori: usa solo voci di cui hai i diritti.
